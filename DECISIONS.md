@@ -819,3 +819,138 @@ sentence about removing rows now says this was checked.
   and 26 in `Main`. 109 of the new lines are imports.
 - The size checkpoint line of 2,600 is passed by 88 before module 6 starts. The gate after module 6 will have to
   apply the cut order of spec section 16, as M4.7 foresaw.
+
+### M6.1 The checks package and its public shape (2026-11-22)
+
+- `rights.checks` holds the types of spec section 6 and the plan: `Technique`, `Status`, `CheckResult`,
+  `Check`, `CheckCatalogue.all(repoRoot)` and `CheckRunner.run(check, engine)`. These are the only public
+  types. The five technique classes (`WorkedCaseChecks`, `BoundaryChecks`, `PropertyChecks`, `TableChecks`,
+  `TimeChecks`) and the shared case builder `Flights` are package-private, so the catalogue is the one way in.
+- Public additions: `CheckResult.pass(message)` and `CheckResult.fail(message)`, and
+  `Check.requirementIds()`, the requirement split at its semicolons, for the trace file of module 7.
+- `CheckRunner.run` returns the check's own result, so a wrong answer is `FAIL`. A body that throws a
+  `RuntimeException` gives `ERROR` with the simple class name and the message, for example
+  `IllegalStateException: no distance for DUB`. A body that returns null gives `ERROR` too. An `Error` such as
+  a stack overflow is not caught.
+- Order: the worked cases in case file order, `BV-01` to `BV-34`, `PR-01` to `PR-08`, `TB-scope`,
+  `TB-compensation`, `TB-care`, `TB-refund`, then `TM-01` to `TM-07`. Building the catalogue throws
+  `IllegalStateException` on a repeated id.
+- What the later teams need is in place: the demo and the scoreboard run every check through `CheckRunner`,
+  module 7 counts checks by `technique()` and builds the trace from `requirementIds()`, and a planted engine
+  is any `Engine` built from hand-made parts or a patched pack.
+
+### M6.2 Design call: the checks hold the expected numbers, the engine does not (2026-11-22)
+
+- A boundary or time check writes its facts (179 or 180 minutes, 1500 or 1500.1 km) and its expected answer
+  (amount, care, refund) in code. They come from the reading in I1 to I15. A check does not read a threshold
+  from the engine's pack, because a check that did would move with a planted change to `thresholds.csv` and
+  could not catch it.
+- The engine side is unchanged: the bucketer and the rule code still hold no rule number.
+- Table checks are the one kind that reads the engine's own pack: each one audits the table of the engine it
+  is given.
+
+### M6.3 Requirement ids (2026-11-22)
+
+- Boundary checks: `thresholds/<name>`, two checks per threshold.
+- Worked cases: `general/worked-cases`. The rows a worked case fired come from its trail, which module 7 reads
+  for the trace file, as the plan says.
+- Property checks name the thresholds or rows that decide the claim (`PR-01` the two compensation delay lines,
+  `PR-02` the two notice lines, `PR-03` `compensation/CP01`, `PR-04` `scope/SC3` and `scope/SC4`, `PR-06` the
+  three care lines), and a general slug where no single row or threshold does (`PR-05`, `PR-07`, `PR-08`).
+- Table checks: every row id of that table in the shipped pack, read when the catalogue is built. So each row
+  of the trace file will list its table check.
+- Time checks: `general/delays-on-instants` or `general/overnight-local-date`, plus the threshold or care row
+  the case lands on.
+- `CheckCatalogueTest` counts an id as resolved when a `thresholds/` id names a threshold of the shipped pack, a
+  table id names a row of that table, or a `general/` id is a lower case slug. There is no list of general
+  slugs to resolve against, so for those the test checks the shape only. The slugs in use are
+  `worked-cases`, `allowed-amounts`, `same-answer-for-same-facts`, `unrelated-airport`, `delays-on-instants`
+  and `overnight-local-date`.
+
+### M6.4 Boundary checks (2026-11-22)
+
+- 34 checks, two per threshold of `thresholds.csv`: one exactly on the line and one just past it on the
+  other side, as in the pairs the brief lists (2h59 and 3h00, 1500 km and just over). The point on the line
+  belongs to one side, so each threshold has both sides and the line itself covered. Just over a distance is
+  0.1 km.
+- Every boundary flight is Frankfurt to New York on a carrier licensed in the zone. It is in scope under
+  Art 3(1)(a) and has one end outside the zone, so the injected distance alone decides the band. 1000, 2000
+  and 6000 km stand for SHORT, MEDIUM and LONG. The rule that both ends in the zone means MEDIUM at any
+  distance (I5) is left to the worked cases C021, C022 and C056.
+- Each check compares in scope, amount, care and refund, not only the field the threshold moves.
+- The four band checks use delays of 200 and 270 minutes, away from every delay line. A first version used
+  180 and 240, which sit on other lines, and a fault at `comp_delay_min` then also failed the band checks.
+- A re-routing is the cancelled flight shifted by N minutes at both ends. `reroute_short_late_lt` and
+  `reduction_short_max` would share the same facts on SHORT at 2h00, so the two `reroute_short_late_lt`
+  checks run on LONG.
+
+### M6.5 Seeded property checks (2026-11-22)
+
+- The eight claims of spec section 11, 2,000 trials each, `java.util.Random` with seed 20261122 plus the
+  check number. A failure message gives the claim, the seed, the case number and the case as drawn. There is
+  no shrinking and no generator library. The code calls them seeded property checks and nothing more.
+- `Flights.random` draws two different airports from the engine's own table, a scheduled departure in 2025
+  at a whole-hour UTC offset from -8 to +9, an arrival 45 to 944 minutes later at another such offset, a
+  carrier flag, the extraordinary flag one time in five and an injected distance of 100 to 12,099 km one time
+  in three. A delay is 0 to 599 minutes late at departure and that plus or minus an hour at arrival. A
+  cancellation has 0 to 30 days of notice and is re-routed half the time.
+- `PR-04` draws until the flight leaves from outside the zone and either lands outside it or flies a carrier
+  not licensed in it (at most 1000 draws per trial), so it cannot pass on zero out of scope flights.
+- `PR-08` adds an airport coded `ZZZ` at a random place and zone through `withAirports`.
+- An exception inside a trial gives `ERROR` with the seed and the case number in front of the class and
+  message.
+- With the standard engine every property check printed "no failure found in 2000 seeded cases".
+
+### M6.6 Time checks (2026-11-22)
+
+- Seven checks: an actual arrival written in UTC and an actual departure written in UTC (two offsets in one
+  case), the night the clocks go back in Madrid (2025-10-26) and the night they go forward in Dublin
+  (2025-03-30), a new departure at 23:59 and at 00:01 local for the overnight flag, and a departure from New
+  York at 23:30 local that is already the next day in UTC.
+- The dates and offsets of the clock changes are written from general knowledge, not from a page read on the
+  build date. The engine reads the offset written with each time and does not look up a time zone, so these
+  checks test the arithmetic on instants and the local date rule of I7, not a time zone database.
+
+### M6.7 DeniedBoardingStubTest (2026-11-22)
+
+`src/test/java/rights/DeniedBoardingStubTest.java` has the exact `@Disabled` text of spec section 11 and one
+test method, so Surefire reports 1 skipped. The three cases in its comments are Art 4(3) (refused against
+their will), Art 4(1) (a volunteer) and Art 2(j) (refused for inadequate travel documentation, which is not
+denied boarding). Their wording was checked against the copy of the Official Journal page saved on the build
+date at `C:\scratch\eu261-m4-sources\fetch-2\reg-oj.html`. The page was not fetched again.
+
+### M6.8 Tests, and faults tried against the catalogue (2026-11-22)
+
+- `CheckCatalogueTest` runs 127 tests: one dynamic test per check (123, each named by its check id) and four
+  more for unique ids and order, the minimum per technique, every threshold named by at least two boundary
+  checks, and every requirement id resolving. `CheckRunnerTest` has three tests. Surefire names the dynamic
+  tests by number in its XML report, and every failure message starts with the check id.
+- `.\mvnw.cmd -B -Dtest=CheckCatalogueTest test` exited 0. `.\mvnw.cmd -B verify` ran 212 tests with 0
+  failures, 0 errors and 1 skipped.
+- Faults tried with a scratch program in `C:\scratch\eu261-m6` (`Faults.java`, not in the repo), which builds
+  engines from hand-made parts and patched packs and runs the whole catalogue through `CheckRunner`. The
+  standard engine passed every check. Each fault below was caught by at least one `FAIL`:
+  - local clock arithmetic in place of instants: `TM-01` to `TM-04` only. No worked case has two offsets in
+    one flight, as M5.8 found, so the time checks are the only catch.
+  - the overnight flag read on the UTC date: three worked cases, `TM-06`, `TM-07`.
+  - `comp_delay_min` 181: three worked cases, `BV-06`, `TM-01`, `TM-03`.
+  - `notice_mid_days` 8: `WC-C043`, `BV-20`.
+  - `CP04` paying 250: six worked cases, `BV-02`, `BV-03`.
+  - `CP06` paying 250: five worked cases, `BV-04`, `BV-08`, `PR-01`, `TM-07`.
+  - `CA05` giving no care: `WC-C015`, `PR-06`, `TM-06`.
+  - `CP01` paying 250 when the extraordinary flag is set: six worked cases, `PR-03`.
+  - `SC4` in scope: `WC-C039`, `WC-C070`, `PR-04`.
+  - `RF1` widened to any departure delay, so it overlaps `RF2`: `TB-refund` fails, and the checks that reach
+    the refund table give `ERROR` (`RuleOverlapException`).
+  - every distance 5 percent too long: `WC-C001` to `WC-C003` and five time checks, which fly Dublin to
+    Madrid. The boundary checks inject their distance and do not see it.
+
+### M6.9 Size after this module (2026-11-22)
+
+- `java src\main\java\rights\Main.java counts` printed, after this module: 3349 Java lines in 70 files,
+  longest line 120 characters (`PropertyChecks.java`), largest class 160 lines (`RulePack.java`).
+- The figure after module 5 was 2688, so this module added 661 lines against a budget of 680. A shell count of
+  the same kind of line gives 491 for the twelve main classes and 170 for the three test classes.
+- The size checkpoint line of 2,600 is passed by 749. 651 lines are left under the cap of 4,000, and the plan
+  gives 520 to module 7, 230 to module 8 and about 700 to the planted classes and the scoreboard. The gate
+  has to apply the cut order of spec section 16.

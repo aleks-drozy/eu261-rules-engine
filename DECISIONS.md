@@ -114,6 +114,75 @@ must meet. Planted bugs, the review passes, the CI rehearsal and the cheat sheet
 - The line budgets in the plan are targets. The only measured figure in it is the one printed by `counts`
   at `skeleton-green`.
 
+### G2. Size checkpoint before the freeze, and the cut order applied (2026-11-22)
+
+- Checkpoint figure. `java src\main\java\rights\Main.java counts`, run on 2026-11-22 at commit `9a7a8c8` (the
+  end of module 6), printed: 3349 Java lines in 70 files, longest line 120 characters, largest class 160 lines
+  (`RulePack.java`). The checkpoint line of spec section 8 is 2,600, so the figure is over it by 749. 651 lines
+  were left under the cap of 4,000.
+- What still has to fit: the rest of module 7, module 8, and the planted classes, the scoreboard and its test.
+  The plan's budgets for them were 520, 230 and about 700, more than twice what is left. Five of the six
+  modules so far went over their budget. So the cut order of spec section 16 is applied now, in its own order,
+  and every item on it is cut.
+- Cut 1, HTML report polish. `report/index.html` stays, because the demo ends with its path (criterion 2). It is
+  one plain static page: the meta charset tag, the status statement, the decision tables, the worked cases and
+  the planted-bug section. No styling work, and no section for an item cut below (two rounds side by side, the
+  what-if list, the traceability table).
+- Cut 2, the what-if command. Not built: no `rules/hypothetical-care-90min/`, no `WhatIf`, no `what-if`
+  command, no `WhatIfTest`. Criterion 11 is not met. The status statement will be in three of the four files
+  criterion 23 lists, because the fourth is the what-if pack's `PACK.md`. Part 6 of the demo becomes one line
+  saying the what-if pack was cut at the size checkpoint, with no figure. W1 stays as the record of the value
+  that was checked.
+- Cut 3, the traceability file. Not built: no `Traceability`, no `trace` command, no
+  `evidence/traceability.csv`, no `TraceabilityTest`. Criterion 13 is not met. `Check.requirement` and
+  `Check.requirementIds()` stay in the frozen checks, so the file can be added later without changing a check.
+- Cut 4, round 2. Round 1 is run and kept as it comes out. No tests for survivors and no
+  `evidence/round2.txt`. The demo, the report and the README say round 2 is not done. Round 1b of spec section
+  8, step 5 (harder bugs when nothing survives) is a rerun of round 1 and is not cut, but under cut 5 any bug it
+  adds is a data bug.
+- Cut 5, code bugs beyond the four required kinds. Exactly four code bugs in `rights.planted`, one of each kind
+  spec section 8 requires: a comparison operator at a threshold, a distance calculation error, local-time
+  arithmetic in place of instants, and an evaluator that takes the first matching row. Spec section 8 asks for
+  at least 5 code bugs; this is the deviation the cut order allows. The total stays at 18 or more, so at least
+  14 are data bugs (rows in `planted/table-mutants.csv`, which add no Java lines).
+- Cut 6, unit tests beyond the ones named in spec section 11. From here on no team adds a unit test outside the
+  named list: CSV reader with malformed rows, airport loader, bucketer, evaluator exceptions, rule pack loader
+  on a broken pack, command line golden outputs, exit codes, the great circle cross-check. Module 7 keeps
+  `ConsoleReportTest`, `HtmlReportTest` and `MainUsageTest`, which test command output and exit codes. Module
+  8's tests are the honesty and structure tests of section 11, not unit tests, and stay. The planted team
+  writes the one test per planted bug of section 11 and no other.
+- Cut 6 applied to the tests already written. Each test class was sorted against the layers of section 11.
+  One class is outside the named list, is tied to no acceptance criterion, and has every claim but one still
+  tested elsewhere: `EngineTest` (4 tests, 63 counted lines). It is removed in the commit tagged
+  `checks-frozen`. Where its claims are still tested:
+  - four rows fired in table order, each with its article, and the worked-out distance: `ExplainTest` (the
+    golden text of case C001) and `WC-C001`.
+  - an out of scope flight is owed nothing: `PR-04`, `WC-C039` and `WC-C070`. The claim that the trail stops
+    after the scope row is no longer tested. It is a detail of the trail, not of the answer.
+  - an injected distance sets the band: `BV-01` to `BV-04`.
+  - `withAirports` changes nothing for a flight that does not use the new airport: `PR-08`. An unknown airport
+    code is refused: `AirportTableTest`.
+- Kept on purpose, though outside the named unit test list: `LineCounterTest` (the counter is how criterion 20
+  is measured and what the README numbers block rests on), `RealPackTest` (criterion 20 asks for an article on
+  every row and a source on every threshold; module 8 should move those tests into `StructureTest` rather than
+  write them again, and may then drop its audit test, which `TB-scope` to `TB-refund` repeat), `CasePackTest`
+  (the worked cases, never cut), `CheckRunnerTest` (FAIL against ERROR, which the scoring rule of spec section
+  6 rests on), `TableAuditTest` (the table audit, never cut).
+- Not cut: the table audit, the worked cases, round 1 as it comes out, the README drift tests, the status
+  statement, the ASCII tests.
+- After the cut, `java src\main\java\rights\Main.java counts` printed: 3286 Java lines in 69 files, longest line
+  120 characters, largest class 160 lines (`RulePack.java`). This is the figure at the commit tagged
+  `checks-frozen`. 714 lines are left under the cap.
+- Budgets from here, as targets and not figures from a run: module 7 260, module 8 150, and 300 for the planted
+  classes, the scoreboard, the `scoreboard` command and their test. That is 710 of the 714, so there is almost
+  no margin and the cut order has nothing left in it. A team whose work would pass the cap stops and reports to
+  the manager. It does not cut a never-cut item, and it does not remove another test without a manager
+  decision logged here.
+- `docs/BUILD_PLAN.md` gets a short note under the gate and in modules 7 and 8 pointing here. Their text is
+  otherwise left as written, so where it and this entry differ, this entry wins.
+- The planted-bug work that follows needs a separate agent under the separation procedure of spec section 8.
+  This gate did not start one.
+
 ## Interpretation log
 
 The reading choices behind `rules/eu261-2004`, each with the article or ruling it rests on and the date the

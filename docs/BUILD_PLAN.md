@@ -388,9 +388,17 @@ Acceptance criteria: 1, and the boundary, property, table and time rows of the t
 Run `counts`. Write the Java line figure into `DECISIONS.md`. Over 2,600: apply the cut order of spec section
 16 now. Then commit and tag `checks-frozen`.
 
+Result, 2026-11-22: `counts` printed 3349 at the end of M6, over the line, so every item of the cut order was
+cut. `DECISIONS.md` G2 holds the figures and the detail, and it wins over the text of M7 and M8 below where they
+differ: plain HTML page, no what-if, no trace, round 1 only, four code bugs, no unit tests beyond those named in
+spec section 11, and `EngineTest` removed.
+
 ### M7. Demo, reports, what-if and traceability
 
 Depends on: M6 and the gate. Does not touch `rights.checks` or `cases/`.
+
+Cut at the gate (`DECISIONS.md` G2): build the demo, `sample`, a plain `report`, `PlantedSection` and the
+`Counts` additions. The what-if pack and command, the trace file and HTML polish are not built. Budget 260 lines.
 
 Responsibility: the console demo, the static HTML page, the sample block, the what-if pack and command, the
 traceability file, and the rest of the command line. Build in this order and commit after each green step,
@@ -447,6 +455,10 @@ Acceptance criteria: 2, 11, 13, 23 (what-if pack), and the `sample` half of 12.
 
 Depends on: M7.
 
+Cut at the gate (`DECISIONS.md` G2): `StructureTest` checks the one pack there is, and takes over the article
+and source tests of `RealPackTest` instead of writing them again. The README says round 2 is not done. Budget
+150 lines.
+
 Responsibility: the README a recruiter skims, and the tests that keep it and the repo true: drift tests,
 first-screen test, ASCII tests, structure test, path-case test.
 
@@ -502,9 +514,9 @@ Acceptance criteria: 1, 12, 17, 18, 19 (as far as README, `LICENSE`, `DECISIONS.
 | 6 toy-table audit test | M3 |
 | 7 tags | skeleton done; manager (`checks-frozen`); planted-bug team (the other two) |
 | 8, 9, 10 freeze diff, round 1, scoreboard | planted-bug team |
-| 11 what-if | M7 |
+| 11 what-if | cut at the gate (`DECISIONS.md` G2) |
 | 12 counts, sample, README blocks, first screen | M7 (`sample`), M8 |
-| 13 trace | M7, planted column by the planted-bug team |
+| 13 trace | cut at the gate (`DECISIONS.md` G2) |
 | 14, 15, 16 clean clone, modes, five runs, timings | CI rehearsal team |
 | 17 dash grep | every module, M8 confirms |
 | 18 name grep | every module, M2 and M8 confirm |

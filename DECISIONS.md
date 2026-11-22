@@ -315,3 +315,85 @@ and by `wc -l cases/cases.csv` here (71 lines, the header included).
 Outside the repo and not needed to build it: `C:\scratch\eu261-case-author` (the copy, with `sources`, `work`
 and `cases`), `C:\scratch\eu261-case-author-attempt1` (the earlier start, renamed) and
 `C:\scratch\eu261-m2-handoff` (the earlier start's brief and draft test).
+
+### M3.1 Design call: the table vocabulary is in code, the rules are not (2026-11-22)
+
+`rights.rules.TableSchemas` holds the column names of the four decision tables and the bucket values each
+column may hold, as constants. The rule files use these words in their cells and the bucketer of a later
+module produces them, so both sides read one list.
+
+- What it holds: file names (`scope`, `compensation`, `care`, `refund`, each plus `.csv`), condition and
+  outcome column names, and bucket words such as `SHORT` or `LT_3H`. Zone, event, care and refund values are
+  taken from the enums of `rights.model`, so they are written once.
+- What it does not hold: any threshold value, any amount, any article, or which combination leads to which
+  outcome. Those are in the rule pack files only. The hours and days inside some bucket names are labels the
+  spec gives. The numbers behind them are read from `thresholds.csv`.
+- The amount column is declared as "a whole number of 0 or more" (`TableSchemas.WHOLE_NUMBER`). Which amounts
+  are allowed is rule content, so the loader does not know them. A test of the real pack can.
+- The cost of this call: a new bucket value or a new column is a code change in `TableSchemas` and in the
+  bucketer, plus the file change. A new row, a changed threshold or a changed amount is a file change only.
+- Threshold names are not in code here. `Thresholds` accepts any name the file has. The bucketer asks by name
+  and an unknown name throws.
+
+### M3.2 What loading checks, and what it leaves to the audit (2026-11-22)
+
+`RulePack.load` checks structure only:
+
+- the five files exist, are readable CSV, and each has at least one row besides the header;
+- the header of each file is exactly the expected columns (column order is free);
+- thresholds: a name, a whole number of 0 or more, a unit of `minutes`, `days` or `km`, a comparison text and
+  a source on every row, and no name twice;
+- tables: a row id, an article and a note on every row, no row id twice, every condition cell is `*`, one
+  allowed value, or allowed values joined with `|`, and every outcome cell is an allowed value.
+
+It does not run `TableAudit`. A pack with a gap or an overlap loads, and `RulePackTest` shows that. Reason: the
+audit command and the planted-bug work both need to load such a pack in order to report on it.
+
+A broken pack throws `RulePackException`. Its message is the message of the CSV reader: the file with forward
+slashes, the line number, and for a bad cell the row id, the column and the value. A file-level problem
+(missing file, no rows) has the file only, and a header problem is reported at line 1.
+
+### M3.3 Public additions and small choices beyond the plan (2026-11-22)
+
+- `DecisionTable` is a record of a name, a list of `DecisionTable.Column(name, allowed)` and the rows. Its
+  constructor refuses a row whose condition cells are not exactly the columns, because a missing cell would
+  act as a silent "any".
+- `DecisionTable.bucketsFor(Map)`: picks this table's columns out of the one map that holds the buckets for
+  all four tables. A column with no value, or a value the column does not allow, throws
+  `IllegalArgumentException`. It is not reported as a gap, so a bucketer mistake cannot be read as a hole in
+  the rules.
+- `Row.ANY` (the star), `Row.cellValues(String)` and `Row.matches(Map)`. Matching is written once here and is
+  used by the evaluator and by the audit.
+- `RuleOverlapException.rowIds()`, beside the message that names the rows.
+- `TableAudit.AuditResult.clean()`: no gaps and no overlaps.
+- When more than two rows match one combination, the audit pairs each further row with the first one. So
+  three rows on one combination give two `Overlap` entries, and every row involved is named.
+- `Thresholds.comparison(String)`: the plain words of the comparison column, for reports. The unit words are
+  the constants `Thresholds.MINUTES`, `DAYS` and `KM`. All three value methods return an `int`.
+- `TableSchemas.Schema(name, conditions, outcomes)` with `file()`, and `TableSchemas.all()`.
+- `RulePack.rowCount()` counts the rows of the four tables. Thresholds are not counted.
+- `RulePack.name()` is the name of the folder.
+- `RulePack.withPatch` takes the file name (`care.csv`, `thresholds.csv`), the row id or threshold name, the
+  column and the new cell text. An unknown file, key or column throws `IllegalArgumentException`, because the
+  request is wrong and the pack is not. A new value that breaks the structure checks throws
+  `RulePackException`. The patched pack is rebuilt from the cells as read, through the same checks as a load.
+- `rights.io.DataPaths` is unchanged. This module opens no shipped data file: its tests write toy packs to a
+  temp folder. The constant for the real pack folder belongs to the module that adds the folder.
+
+### M3.4 Tests and size after this module (2026-11-22)
+
+- Every test uses made-up content: a toy table of sizes and colours for the evaluator and the audit, and toy
+  packs in a temp folder for the loader. The toy packs use the real column names because the loader checks
+  them. Their rows, thresholds, amounts and articles are invented.
+- `.\mvnw.cmd -B -Dtest=TableAuditTest test` ran 5 tests, and `.\mvnw.cmd -B verify` ran 56, both with 0
+  failures and 0 errors. The four test classes of this module hold 22 of the 56.
+- Shown to fail: with the gap test and the overlap loop in `TableAudit` switched off in the working copy,
+  `TableAuditTest` reported 3 failures and 1 error out of 5. The file was put back before the runs above.
+- Size: `java src\main\java\rights\Main.java counts` printed 1791 Java lines in 39 files after this module,
+  longest line 120 characters, largest class 160 lines (`RulePack.java`). The figure after module 2 was 980,
+  so this module added 811 lines against a budget of 480. A shell count of the same kind of line gives 494
+  for the eleven main classes and 317 for the four test classes.
+- Over budget by 331 lines, and the running total is now 560 over the plan target of 1,231. At the planned
+  budgets for modules 4 to 6 the size checkpoint line of 2,600 would be passed, so the manager should expect
+  to apply the cut order at the gate or to lower the later budgets. `RulePack.java` is over the 150 line aim
+  and under the 200 line limit.

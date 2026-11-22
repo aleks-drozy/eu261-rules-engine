@@ -193,3 +193,125 @@ line 119 characters, largest class 103 lines (`Csv.java`). The figure at `skelet
 module added 610 lines against a budget of 400. A shell count of the same kind of line gives 258 for the three
 test classes and 63 for `CsvRow`,
 which the rule pack loader does not have to write again.
+
+### M2.1 Separation procedure for the case author: commands and listing (2026-11-22)
+
+Run in Windows PowerShell from the repo root, with the repo at commit `96325bd` and a clean working tree:
+
+```
+Rename-Item C:\scratch\eu261-case-author C:\scratch\eu261-case-author-attempt1
+git clone . C:\scratch\eu261-case-author
+Remove-Item -Recurse -Force C:\scratch\eu261-case-author\src
+Remove-Item -Recurse -Force C:\scratch\eu261-case-author\.git
+Test-Path C:\scratch\eu261-case-author\rules
+```
+
+- The last command printed `False`. No `rules` folder exists yet, so nothing else was removed and this file
+  stayed in the copy.
+- The first command is not in the plan. A folder of that name was already there from an earlier start of this
+  module on the same morning. It held a copy made the same way, four saved source pages, one helper script and
+  no case. It was renamed, not deleted, and nothing in it was opened.
+- Listing of the copy straight after the removals. Folders: `.github`, `.github/workflows`, `.mvn`,
+  `.mvn/wrapper`, `airports`, `docs`, `tools`. Files at the top: `.gitattributes`, `.gitignore`, `DECISIONS.md`,
+  `LICENSE`, `demo.cmd`, `demo.sh`, `mvnw`, `mvnw.cmd`, `pom.xml`. Files below: `.github/workflows/ci.yml`,
+  `.mvn/wrapper/maven-wrapper.properties`, `airports/AIRPORTS_SOURCE.md`, `airports/airports.csv`,
+  `docs/BUILD_PLAN.md`, `docs/CASE_FORMAT.md`, `tools/JavaCheck.java`. No `src`, no `.git`, no `rules`, no
+  `cases`.
+- Three folders were then added inside the copy by the case author: `sources` (the four saved pages and their
+  plain text), `work` (three Python scripts) and `cases` (the two delivered files).
+- `cases/cases.csv` and `cases/CASES_NOTES.md` were copied back with `cp`. `sha256sum` printed the same value
+  for each file on both sides. They were committed unchanged as `1c10e81`.
+- What this shows: the order of the work and what was in the folder. It does not show what an agent read. The
+  original folder is on the same machine.
+
+### M2.2 Deviation: the case author was not a separate agent, and it had read the build spec (2026-11-22)
+
+The spec asks for the cases to be written by a separate agent that is told not to read the build spec. That
+did not happen. This entry says what happened instead, so that no later file claims more.
+
+- Two ways to start a second agent session were looked at. The command line client, started in the scratch
+  folder with a one-line prompt, printed "Failed to authenticate: OAuth session expired and could not be
+  refreshed" (at about 08:42). The logs of the earlier start show the same message at 05:08. Signing in again is for
+  the account owner, so no credential was touched. The desktop tool that opens another session needs a request
+  or a click from the person at the machine, and nobody was there, so it was not used.
+- The build rules say to record a deviation and carry on, and the spec lists the case pack among the things
+  that are never cut. So the AI agent that ran this module wrote the cases itself.
+- What that agent had read before it wrote them: the whole build spec, including its section 5 (the default
+  reading of the rules: limits, amounts, the table rules and the interpretation list), `docs/BUILD_PLAN.md`,
+  `docs/CASE_FORMAT.md`, this file, `airports/airports.csv`, the loader classes in `src/main/java/rights/io`
+  with the model records, and the brief and draft test left in `C:\scratch\eu261-m2-handoff` by the earlier
+  start. The code holds no rule content. The spec does.
+- What it did after the copy was made: it worked in the copy, fetched the four pages named in
+  `cases/CASES_NOTES.md` with `curl` (HTTP 200 each, no certificate option), turned them into plain text, and
+  read the recitals and Articles 1 to 9 of the regulation, paragraphs 40 to 42 and 56 to 73 of the first
+  ruling with its operative part, and paragraphs 28 to 40, 53, 54, 77 and 78 of the second ruling with its
+  operative part. The other parts of the rulings were not read. Each answer in the notes names the words it
+  relies on.
+- Still true: the pack was written by an AI agent from the Official Journal text and the two rulings, in a
+  folder without `src` and without git history, at a time when the repo and its history held no rule file, no
+  engine and no check. The agent that wrote it wrote no rule file and no engine code.
+- Not true, and not to be written anywhere: that the case author was a separate agent from the build team,
+  that it was told not to read the spec, or that it had not read the spec. `docs/CASE_FORMAT.md` tells the
+  author not to read the spec. That instruction came too late for this author, and the notes say so.
+- What this costs: on the points the sources leave open (reduction for a delay exactly on a line, care after
+  a cancellation with long notice, the treatment of Norway, Iceland and Switzerland, the hotel test), the
+  cases and the engine both come from agents that had seen the same default reading. A match on those points
+  shows less than the spec intended. The notes name the cases concerned (answers 2, 4, 5 and 7).
+- Wording for the README and the cheat sheet, when they are written: "The worked cases and their expected
+  outcomes were written by an AI agent from the regulation text and the two rulings, in a folder without the
+  engine and the rule files. That agent had read the build spec first." Nothing stronger.
+- A repair that is open to a later run: give a fresh agent, with no access to the spec, the 70 fact rows with
+  the four expected cells and the citation removed, and the three sources. Compare its answers with the pack
+  and write every difference under "Disagreements" in `cases/CASES_NOTES.md`. Case ids stay as they are.
+
+### M2.3 The pack as delivered (2026-11-22)
+
+Figures printed by the author's check script in the scratch copy (`python -I work/check_cases.py --coverage`)
+and by `wc -l cases/cases.csv` here (71 lines, the header included).
+
+- 70 cases: 39 delays and 31 cancellations. 6 state extraordinary circumstances. 6 are expected out of scope.
+  47 routes. All 28 airports of the airport file are used.
+- The Dublin to Madrid delay case for criterion 5 is `C001`. Its id is also in `cases/CASES_NOTES.md`.
+- Coverage list of the spec, by case id: long routes leaving the zone C025 to C031 and six cancellations;
+  inbound on an EU carrier and the same flight on a non-EU carrier C032 with C033, and C066 with C067; a UK
+  departure on a non-EU carrier C037 and C069; over 3500 km with both ends in the zone C021, C022 and C056; a
+  short route with a departure delay of 90 to 119 minutes C005, C008 and C009.
+- The check script re-reads the written file and tests the file rules of the brief. It also works each row
+  out again from its timestamps with the reading written in the notes, and it reported 0 problems. That is
+  the author checking its own arithmetic. It is not a second opinion. The script holds a small function with
+  that reading, so it stays in the scratch folder and is not part of this repo. The rule pack and the engine
+  are to be written from the sources and the spec, not from that script.
+- UTC offsets in the timestamps come from the time zone database already on this machine (Python 3.12.10
+  with `tzdata` 2026.3). Nothing was installed. The zone name for each airport is the author's own choice.
+  The script refuses a date within two days of a clock change at either airport.
+- No text addressed to AI agents was found on the four pages.
+- The pages of the two rulings name the parties, some of which are carriers. Those names are not written in
+  any file of this repo. The rulings are cited by the first party and the case numbers only.
+- No dash other than the plain hyphen, no byte above 127 and no carriage return is in either file
+  (`grep` and the check script). The number of the amending regulation is in neither file.
+
+### M2.4 CasePackTest (2026-11-22)
+
+- `src/test/java/rights/io/CasePackTest.java` was written in this repo after the copy back. It loads the pack
+  with `CaseFile.load` and checks: at least 60 rows, unique ids, airport codes that exist in the airport
+  table, a citation of 1 to 200 characters and the author label on every row, and the coverage list as far as
+  inputs can show it.
+- What it cannot see: a distance band. There is no distance code yet. So "a short route" is checked as "a
+  delay of 90 to 119 minutes leaving a zone airport, at least twice", and "over 3500 km inside the zone" as
+  "one of the two airport pairs that were put in the airport file for that purpose". The engine run of a
+  later module shows the bands.
+- It judges no expected answer.
+- Shown to fail: with the two UK departure rows (C037, C069) deleted from the working copy, the run reported
+  "no UK departure on a non-EU carrier" and failed. The file was restored with `git checkout` and its
+  `sha256sum` was the committed one again.
+- It follows the shape of the draft test that the earlier start of this module had left in the handoff
+  folder. The text was written again here.
+- Size: `java src\main\java\rights\Main.java counts` printed 980 Java lines in 24 files after this module,
+  longest line 119 characters, largest class 103 lines (`Csv.java`). The figure after module 1 was 901, so
+  this module added 79 lines against a budget of 60.
+
+### M2.5 Scratch folders left on this machine (2026-11-22)
+
+Outside the repo and not needed to build it: `C:\scratch\eu261-case-author` (the copy, with `sources`, `work`
+and `cases`), `C:\scratch\eu261-case-author-attempt1` (the earlier start, renamed) and
+`C:\scratch\eu261-m2-handoff` (the earlier start's brief and draft test).

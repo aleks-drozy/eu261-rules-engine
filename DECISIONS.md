@@ -1798,3 +1798,16 @@ In the clone:
   `FixturePathCaseTest`.
 - Temurin 25. Every run used JDK 26.0.1, the only JDK on this machine.
 - GitHub's runners. The workflow has not been run. CI stays out of "What this shows" until it has run green.
+
+### C5. The commit of this step, rebuilt from a fresh clone, and the scratch folders (2026-11-22)
+
+- The commit with C1 to C4, the README times and `evidence/timings.txt` is `6ede781`. Before it,
+  `.\mvnw.cmd -B verify` was green in this repo.
+- A second fresh clone at `6ede781`, in `C:\scratch\eu261-devops-clone2`: `bash ./mvnw -B verify` exited 0 in
+  Git Bash, and `.\mvnw.cmd -B verify` (with `target\` deleted first) and `.\demo.cmd` exited 0 in PowerShell.
+  The demo's last line was `report/index.html`. Both Surefire summaries showed 0 failures, 0 errors and 1
+  skipped. These runs were not timed, and `evidence/timings.txt` is left as measured at `fb29024`.
+- Deleted at the end of this step, all made by it: `C:\scratch\eu261-devops-clone`,
+  `C:\scratch\eu261-devops-clone2`, `C:\scratch\eu261-cold-repo`, `C:\scratch\eu261-devops-cold2` and
+  `C:\scratch\eu261-devops-mvnhome`. Kept: `C:\scratch\eu261-devops-logs`, the build and demo logs the figures
+  were read from. Scratch folders of earlier steps were not touched.

@@ -308,9 +308,18 @@ printed `Worked cases: 70 ran, 70 match`. No case and no rule row was changed, s
 record. A match shows less than it might on the open points named in section 1, because the case author had
 read the build spec's default reading before writing the cases.
 
-Second-opinion check: not done. `DECISIONS.md` M2.2 names a repair: a fresh agent that has not read the build
-spec answers the 70 fact rows from the three sources, and every difference from this pack is written here. The
-run of that check in this build did not complete. The EUR-Lex page of the regulation, its ELI link and the
-pages of both rulings returned an AWS WAF challenge with an empty page. That agent reported that it could not
-read the sources, and the step delivered no answers to the build. No case and no rule row changed.
-`DECISIONS.md` G3 has the detail, including answer files found in a scratch folder that are not used here.
+Second-opinion check, done after the build on 2026-11-22. The 70 fact rows were checked by a second AI agent that
+saw the case facts but not the expected answers. It had not read the build spec: its brief let it open only its own
+scratch folder, which held the fact rows, the airport list and the brief. EUR-Lex blocked automated downloads, so
+the session that ran the build copied the case author's saved source pages (the Official Journal text of the
+regulation and the Sturgeon and Nelson rulings) into that folder and started the agent again, with no web access
+and no other folder open to it. These are the answer files that `DECISIONS.md` G3 found and set aside because their
+origin was not known at that checkpoint. `DECISIONS.md` SO1 records where they came from.
+
+Result: the four outcome cells (in scope, compensation, care, refund) agree in 66 of 70 cases. The 4 that differ
+(C036, C052, C055, C068) are all flights to or from Iceland, Norway or Switzerland. This pack treats those airports
+as in the zone (reading I5), because the regulation is extended to them by the EEA Agreement and the EU-Swiss air
+transport agreement. The second agent read only the regulation text, where they are not Member States, and was not
+given those agreements, so it put the four flights out of scope. Its own notes give exactly the pack's answers for
+all four under the pack's reading. The pack's answers are kept, and no case and no rule row changed. Neither agent
+is a lawyer, and agreement between two AI agents is not a legal check.

@@ -1848,3 +1848,27 @@ last. Written by the AI agent that ran the step.
 - The cause of the stop that led to the restarts (a usage limit) is taken from the brief for this step. The
   repo records only the earlier starts of modules 2 and 4 and the gap in commit times.
 - R25 of the review findings is closed: `CHEAT_SHEET.md` exists, so criteria 19, 23 and 24 can be checked.
+
+### SO1. The second opinion: where the answer files came from, and the result (2026-11-22, after acceptance)
+
+- Written after the acceptance check of `ac8eead`, by the session that ran the build, not by a build step.
+- G3 found answer files in `C:\scratch\eu261-second-opinion` and set them aside because nobody at that checkpoint
+  could say who copied the source pages in or under what instructions the answers were written. That session did
+  both. After the first run stopped on the EUR-Lex bot check, it copied the case author's saved source pages
+  (Official Journal text, Sturgeon, Nelson) from `C:\scratch\eu261-case-author\sources` into the second-opinion
+  folder, which is why `sha256sum` matched, and started a fresh agent at 10:09. That agent's instructions: follow
+  `BRIEF.md`; use only the saved pages; no web access; do not open, list or search any other folder (no repo, not
+  the case author's folder, nothing under the user folder, no notes vault); work out distances with a script in its
+  own `work` folder; record every open-point reading in `ANSWER_NOTES.md`. `BRIEF.md` says it is not shown the
+  other answers and must not look for them. It had not read the build spec.
+- Result, run again for this entry with a script outside the repo over `cases/cases.csv` and its `answers.csv`: 70
+  rows each, the four outcome cells equal in 66, different in 4 (C036, C052, C055, C068). In each the pack says in
+  scope and the second agent says out of scope. Its `ANSWER_NOTES.md` OP1 reads Iceland, Norway and Switzerland as
+  not Member States, because the EEA Agreement and the EU-Swiss agreement are not among its sources, and lists the
+  answers it would give under the other reading. Those equal the pack's four rows cell for cell.
+- Decision: keep the pack's answers. The disagreement is recorded in `cases/CASES_NOTES.md` under Disagreements,
+  and `README.md` and `CHEAT_SHEET.md` name the EEA and Swiss extension as the one scoping assumption. No case,
+  rule row or Java line changed. G3's text is left as it was written, and this entry supersedes its "could not be
+  confirmed" point.
+- Limits: both agents worked from the same saved pages, so a fault in those copies would be shared. Neither is a
+  lawyer.

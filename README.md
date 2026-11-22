@@ -205,8 +205,12 @@ Next step: a second rule pack for Regulation (EU) 2026/2202, so the two can be c
   the project's default reading of every limit, amount and table rule, and the engine was written from the same
   spec. A match shows that two AI-written things agree with that reading. It is weakest on the open points in
   `cases/CASES_NOTES.md` (answers 2, 4, 5 and 7) and is not a lawyer's check.
-- Airports in Norway, Iceland and Switzerland are treated like EU airports. That rests on general knowledge, not
-  on a source read for this build (`DECISIONS.md` I5), and four worked cases depend on it.
+- Airports in Norway, Iceland and Switzerland are treated like EU airports. That rests on general knowledge, not on
+  a source read for this build (`DECISIONS.md` I5), and four worked cases depend on it. It is the one scoping
+  assumption: the regulation reaches those countries through the EEA Agreement and the EU-Swiss air transport
+  agreement, which were not read for this build. A second AI agent that saw the case facts but not the expected
+  answers, reading the regulation text alone, agreed with the pack on 66 of 70 cases and differed only on those
+  four (`cases/CASES_NOTES.md`, Disagreements).
 - The property checks are seeded random loops with no shrinking and no generator library.
 - The demo was run on JDK 26 only. No JDK 21 run was made.
 - The great circle test compares the engine's formula with a second formula written in the test. It checks the

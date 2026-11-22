@@ -456,14 +456,15 @@ by AI agents, so tell each one as what the build did, not as what you did by han
   for every answer.
 - **First run of the engine.** 70 of 70 match. On the four open points (answers 2, 4, 5 and 7 in the case
   notes) that match shows less than planned, because both sides had seen the same reading.
-- **The second check.** A fresh agent was to answer the 70 flights from the law alone. EUR-Lex answered with a
-  bot check and an empty page, and the step reported that it could not read the sources. Later, answer files
-  turned up in that agent's folder, with source pages byte for byte the same as the case author's. Nobody could
-  say who copied them in or how the answers were made, so they are not used as evidence (`DECISIONS.md` G3).
-  For the record only, they agree with the pack on 66 cases and differ on 4 (C036, C052, C055, C068). All four
-  are flights to or from Iceland, Norway or Switzerland, the one reading (I5) that rests on general knowledge
-  rather than a source read that night. That compare was run again for this cheat sheet, with a script kept
-  outside the repo, and gave the same split.
+- **The second check.** A fresh agent was to answer the 70 flights from the law alone. EUR-Lex answered with a bot
+  check and an empty page, so the session running the build copied the case author's saved source pages into that
+  agent's folder and started it again, with no web access and no other folder open to it. The build's own
+  checkpoint found those answer files before anyone had said where they came from, and set them aside
+  (`DECISIONS.md` G3). `DECISIONS.md` SO1 now records it. So the cases were checked by a second AI agent that saw
+  the case facts but not the expected answers. It agrees with the pack on 66 cases and differs on 4 (C036, C052,
+  C055, C068). All four are flights to or from Iceland, Norway or Switzerland, the one scoping assumption (I5): the
+  pack follows the EEA Agreement and the EU-Swiss air transport agreement, and the second agent read the regulation
+  text alone. Under the pack's reading its notes give the same four answers.
 - **The restarts.** The build stopped part way and was picked up again. The brief for this last step says an
   earlier run stopped on a usage limit. The repo itself records "earlier starts" of modules 2 and 4 and a gap
   in commit times from 05:05 to 08:58. Each restart found half-done work. In module 2 the earlier attempt's
@@ -579,9 +580,10 @@ complaint statistic. None of those comes from a check this repo runs.
 - **"What about connecting flights?"** Not modelled. Single leg only (`DECISIONS.md` I8).
 - **"Where does the 3 hour rule come from?"** Not the 2004 text. Sturgeon (2009) and Nelson (2012). Nelson
   paragraph 29 says no provision of the regulation expressly gives that right.
-- **"Are Norway, Iceland and Switzerland covered?"** The engine treats them as in the zone, on general
-  knowledge, not on a source read for this build. Four cases are covered only because of that (C036, C052,
-  C055, C068).
+- **"Are Norway, Iceland and Switzerland covered?"** The engine treats them as in the zone, on general knowledge,
+  not on a source read for this build. Four cases are covered only because of that (C036, C052, C055, C068). The
+  legal route is the EEA Agreement and the EU-Swiss air transport agreement, not the 2004 text itself, which is why
+  the second AI agent, reading the regulation alone, put those four out of scope.
 - **"Does it handle time zones?"** No time zone data. It uses the UTC offset each time is written with. When
   the clocks change between the planned and the new departure, a new departure within an hour of midnight
   can be put on the wrong day for the hotel test.

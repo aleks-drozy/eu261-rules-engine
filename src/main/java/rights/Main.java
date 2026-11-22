@@ -3,8 +3,14 @@ package rights;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.List;
+import rights.engine.Engine;
+import rights.engine.EngineFactory;
+import rights.io.CaseFile;
+import rights.io.CaseFile.CaseRow;
 import rights.io.DataPaths;
 import rights.report.AuditCommand;
+import rights.report.CasesCommand;
 import rights.report.Counts;
 import rights.rules.RulePack;
 import rights.rules.RulePackException;
@@ -13,7 +19,7 @@ import rights.rules.RulePackException;
 public final class Main {
 
     static final String DEMO_LINE = "EU261 Rules Engine skeleton: build and demo wiring only, no rules yet.";
-    static final String USAGE = "usage: demo | counts | audit [--pack <dir>]";
+    static final String USAGE = "usage: demo | counts | audit [--pack <dir>] | cases | check --case <id> [--explain]";
 
     private Main() {
     }
@@ -42,6 +48,13 @@ public final class Main {
         if (args[0].equals("audit")) {
             return audit(args, out);
         }
+        if (args[0].equals("cases") && args.length == 1) {
+            return cases(null, false, out);
+        }
+        boolean explain = args.length == 4 && args[3].equals("--explain");
+        if (args[0].equals("check") && args.length >= 3 && args[1].equals("--case") && (args.length == 3 || explain)) {
+            return cases(args[2], explain, out);
+        }
         out.println(USAGE);
         return 2;
     }
@@ -59,6 +72,21 @@ public final class Main {
             return AuditCommand.run(RulePack.load(Path.of(dir)), out);
         } catch (RulePackException e) {
             out.println("audit: the rule pack cannot be loaded: " + e.getMessage());
+            return 1;
+        }
+    }
+
+    /** Runs every worked case, or only the one with this id when it is not null. */
+    private static int cases(String id, boolean explain, PrintStream out) {
+        try {
+            Engine engine = EngineFactory.standard(Path.of(""));
+            List<CaseRow> cases = CaseFile.load(Path.of(DataPaths.CASES));
+            if (id == null) {
+                return CasesCommand.runAll(engine, cases, out);
+            }
+            return CasesCommand.checkOne(engine, cases, id, explain, out);
+        } catch (RuntimeException e) {
+            out.println("cases: " + e.getMessage());
             return 1;
         }
     }

@@ -682,3 +682,140 @@ only through this constant.
 - The running total is now 688 over the plan target of 1,341 for this point. 571 lines are left under the size
   checkpoint line of 2,600 for modules 5 and 6, whose budgets add up to 1,180. The manager should expect to
   apply the cut order at the gate, or to lower the later budgets.
+
+### M5.1 The engine package and its public additions (2026-11-22)
+
+- `rights.engine` holds the seven types of the plan: `DistanceCalculator`, `GreatCircle`, `Bucketer`,
+  `StandardBucketer`, `Engine`, `EngineFactory` and `Explain`. The signatures of spec section 6 are kept, with
+  the plan additions `Engine.rulePack()`, `Engine.airports()`, `Engine.withAirports(AirportTable)`,
+  `EngineFactory.standard(repoRoot)` and `EngineFactory.forPack(repoRoot, packDir)`.
+- `GreatCircle.EARTH_RADIUS_KM` is 6371.0, the value of interpretation entry I10. Rounding can push the
+  haversine term a hair over 1 for two points on opposite sides of the Earth, so it is capped at 1.
+- `EngineFactory.forPack` reads a relative pack folder from the repo root. An absolute folder is used as given.
+- `Engine.decide` asks the scope table first. When its row says out of scope, the outcome is EUR 0, care `NONE`
+  and refund `NONE`, with the distance, and the trail holds the scope row only. Otherwise it asks compensation,
+  care and refund, in that order. The trail holds one `Fired` per table asked, with the row's article and note.
+- Addition: `Engine.buckets(CaseFacts)`, the bucket map that `decide` works out for the case. `Explain` needs it
+  (M5.4), and the checks of module 6 may use it.
+- Addition: `rights.report.CasesCommand` with `runAll` and `checkOne`, which return the exit code, in the same
+  shape as `AuditCommand` (M4.4). `Main.USAGE` now lists `cases` and `check --case <id> [--explain]`.
+
+### M5.2 Design call: a column the event type has no fact for gets the value of a zero fact (2026-11-22)
+
+`DecisionTable.bucketsFor` refuses a missing column (M3.3), and the compensation and care tables have columns
+that only one event type fills. So the bucketer gives every condition column of all four tables a value for
+every case, by one rule: a fact the event type does not have counts as zero.
+
+- A delay: `notice_bucket` is worked out from 0 days of notice, and `reroute_exempt`, `reroute_reduction` and
+  `rerouted` are N. A delay row in the case file cannot hold re-routing times (M1.3). Given in code, they are
+  ignored.
+- A cancellation: `delay_bucket` and `dep_delay_bucket` are worked out from a delay of 0 minutes, and
+  `dep_delay_ge_5h` is N.
+- A cancellation with no re-routing: `rerouted`, `reroute_exempt`, `reroute_reduction` and `overnight` are N.
+- A cancellation with notice at or above `notice_full_days`: `reroute_exempt` is N, because Art 5(1)(c) sets
+  no re-routing window for that notice. Row CP07 accepts any value there.
+- Every row of the shipped pack that could read one of these zero values has `*` in that column (read in
+  `compensation.csv`, `care.csv` and `refund.csv`), so a zero value never decides an answer. The overnight
+  flag of a delay is a real fact and is worked out (M5.3).
+- `StandardBucketerTest` checks that a delay and a cancellation each give an allowed value for every column of
+  every table. A cancellation with no `noticeDays` throws with a message naming the field. The case loader
+  already refuses such a row.
+
+### M5.3 How the bucketer measures (2026-11-22)
+
+- A delay is `Duration.between` two `OffsetDateTime` values, so it is measured between instants whatever the
+  two offsets are. It is counted in whole minutes, cut toward zero: 179 minutes 59 seconds counts as 179. Every
+  time in the case file is given to the minute.
+- `delay_bucket` compares the arrival delay with `comp_delay_min` and `comp_delay_full_long_min`.
+  `dep_delay_bucket` compares the departure delay with `care_delay_short_min`, `care_delay_medium_min` and
+  `care_delay_long_min`, in that order, so the hours in its bucket names are labels only (M3.1).
+  `dep_delay_ge_5h` compares the departure delay with `refund_delay_min`.
+- Band: at or below `band_short_max_km` is SHORT. Above it, a flight with both airports in the zone is MEDIUM
+  at any distance (I5). Otherwise at or below `band_medium_max_km` is MEDIUM, and above it is LONG.
+- Notice: at or above `notice_full_days` is `GE_14D`, at or above `notice_mid_days` is `D7_TO_13`, else
+  `LT_7D`.
+- `reroute_exempt`: with notice in the middle window, the re-routing departs no more than
+  `reroute_mid_early_max` minutes before the scheduled departure and arrives less than `reroute_mid_late_lt`
+  minutes after the scheduled arrival. With shorter notice, the same with the two `reroute_short_` thresholds.
+  A re-routing that departs later than planned passes the first test.
+- `reroute_reduction`: the re-routed arrival is at most `reduction_short_max`, `reduction_medium_max` or
+  `reduction_long_max` minutes after the scheduled arrival, by band. An earlier arrival counts, as the case
+  notes read it too.
+- `overnight` (I7): the local date of the new departure, read at the offset written with that time, is after
+  the local date of the scheduled departure. The new departure is the actual departure for a delay and the
+  re-routing departure for a cancellation.
+- No number is written in the bucketer. Every cut point is asked of `Thresholds` by name.
+
+### M5.4 Deviation in form: the explain text is an instance method (2026-11-22)
+
+- Spec section 6 writes `Explain.format(CaseFacts, Outcome)`. The band is not part of an `Outcome`, and the
+  trail cannot show it either, because several rows have `*` in the band column. So `Explain` is built with the
+  engine that decided the case (`new Explain(engine)`), and `format(CaseFacts, Outcome)` asks
+  `engine.buckets(f)` for the band. The method keeps the spec's two arguments.
+- Lines: the case and route, `Distance N.N km, band X`, two lines per fired row (`<table> row <id>: <article>`,
+  then the note indented), then in scope, `Compensation: EUR n`, care and refund. Lines end with a line feed on
+  every operating system, as in `Counts`.
+- A character at or above 128 in the data is printed as a backslash-u escape (spec section 3). The shipped files
+  are ASCII, so this shows only on a patched pack, which `ExplainTest` uses.
+
+### M5.5 The cases and check commands (2026-11-22)
+
+- `cases` runs every case of `cases/cases.csv` through the standard engine. It prints a `MISMATCH` line, with
+  both answers, for each case whose in-scope, amount, care or refund differs, and an `ERROR` line for a case that
+  throws. Then `Worked cases: N ran, M match` and `PASS` or `FAIL`. Exit 0 only when every case matches.
+- `check --case <id> [--explain]` prints the expected and the engine answer, the explain text when asked, and
+  `PASS` or `FAIL`. Exit 1 on a mismatch, 2 on an unknown id. Any other argument list is bad usage: exit 2 with
+  the usage line.
+- An engine or case file that cannot be loaded, or a case that throws under `check`, gives exit 1 with the
+  message after `cases: `. This follows the choice made for `audit` (M4.4).
+- Both commands open the files through `DataPaths` from the current folder, so they are run from the repo root,
+  like `audit` and `counts`.
+
+### M5.6 The case run: no disagreement to record (2026-11-22)
+
+- First run of `java src\main\java\rights\Main.java cases` with the engine finished: `Worked cases: 70 ran,
+  70 match`, exit 0. No case and no rule row was changed. `cases/CASES_NOTES.md` says so under "Disagreements".
+- What the match shows is limited by M2.2: the case author had read the spec's default reading before writing
+  the cases.
+- The engine's distances bear out the scratch figures of I5 and M1.4. Dublin to Madrid (C001 to C003) is 1452.5
+  km, 47.5 km under the SHORT limit. The three cases with both ends in the zone and over the middle band limit
+  come out MEDIUM: C021 and C056 (Helsinki to Tenerife South, 4741.5 km) and C022 (Dublin to Larnaca, 3720.4
+  km). No other case has both ends in the zone above that limit. These figures were printed by a scratch
+  program over the 70 cases in `C:\scratch\eu261-m5`, outside the repo.
+- `check --case C001 --explain` prints `Distance 1452.5 km, band SHORT`, the compensation row
+  `CP03: Art 7(1)(a); Sturgeon para 61; Nelson para 40` and `Compensation: EUR 250`, with exit 0.
+
+### M5.7 Airport rows (2026-11-22)
+
+The plan asks to remove airport rows that no case uses once the case run is settled. A `comm` of the sorted
+origin and destination codes of `cases/cases.csv` against the codes of `airports/airports.csv` printed nothing:
+28 codes on each side, the same 28. No row was removed. `AIRPORTS_SOURCE.md` still says 28 rows, and its
+sentence about removing rows now says this was checked.
+
+### M5.8 Tests, and two faults tried by hand (2026-11-22)
+
+- New test classes: `GreatCircleTest` 2, `StandardBucketerTest` 6, `EngineTest` 4, `ExplainTest` 2 and
+  `MainCasesTest` 3, so 17 `@Test` methods. `.\mvnw.cmd -B verify` ran 81 tests with 0 failures, 0 errors and
+  0 skipped.
+- `GreatCircleTest` is a cross-check of the arithmetic: five airport pairs against the spherical law of cosines
+  written in the test, to 0.1 percent. It is not a comparison with sourced distances.
+- `StandardBucketerTest` reads every cut point from the shipped pack and tries one minute, one day or 0.1 km
+  either side, so it holds no rule number. One test patches `comp_delay_min` and shows the bucket moves with it.
+- Fault 1, a comparison flipped from `<` to `<=` at `comp_delay_min` in the working copy: `cases` printed 3
+  mismatches (C003, C019 and C026, the three cases exactly 3h00 late at arrival) and exited 1. Two tests of
+  `StandardBucketerTest` and one of `MainCasesTest` failed.
+- Fault 2, local clock arithmetic in place of instants (`toLocalDateTime()` on both times) in the working copy:
+  `cases` still printed 70 of 70. Every case compares two times written at the same airport, at the same
+  offset, so no worked case can see this fault. Only the offset test of `StandardBucketerTest` failed. The time
+  checks of module 6 need cases whose two times carry different offsets for this reason.
+- After each fault the file was put back from a copy, and `sha256sum` printed the value it had before.
+
+### M5.9 Size after this module (2026-11-22)
+
+- `java src\main\java\rights\Main.java counts` printed, after this module: 2688 Java lines in 55 files,
+  longest line 120 characters, largest class 160 lines (`RulePack.java`).
+- The figure after module 4 was 2029, so this module added 659 lines against a budget of 500, over by 159. A
+  shell count of the same kind of line gives 310 for the eight new main classes, 323 for the five test classes
+  and 26 in `Main`. 109 of the new lines are imports.
+- The size checkpoint line of 2,600 is passed by 88 before module 6 starts. The gate after module 6 will have to
+  apply the cut order of spec section 16, as M4.7 foresaw.

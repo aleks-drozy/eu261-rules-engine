@@ -300,3 +300,10 @@ are paid, and C002, C018 and C025, one minute short, are not.
 - Flight times are invented: 35 minutes plus the distance at 800 km/h, rounded to 5 minutes.
 
 ## Disagreements
+
+This section is written by the build team, not by the case author.
+
+None. The first run of the engine over this pack, on 2026-11-22 (`java src\main\java\rights\Main.java cases`),
+printed `Worked cases: 70 ran, 70 match`. No case and no rule row was changed, so there is no disagreement to
+record. A match shows less than it might on the open points named in section 1, because the case author had
+read the build spec's default reading before writing the cases.

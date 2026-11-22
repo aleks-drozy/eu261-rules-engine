@@ -119,7 +119,8 @@ Switzerland, Dublin and Madrid, and pairs that are far apart with both ends in t
 with Tenerife South or Larnaca). No distance is written in this file. Distances are worked out from the
 coordinates by the code.
 
-When the case pack is settled, rows that no case uses are removed and the row count above is updated.
+The case pack was settled on 2026-11-22, when the engine was first run over it. Every one of the 28 rows is
+used by at least one case, so no row was removed and the row count above stands.
 
 ## How the copy was made
 

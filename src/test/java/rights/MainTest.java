@@ -1,0 +1,21 @@
+package rights;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.Test;
+
+class MainTest {
+
+    @Test
+    void demoPrintsOneLineAndExitsZero() {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
+        int code = Main.run(new String[] {"demo"}, out);
+        String printed = bytes.toString(StandardCharsets.UTF_8).strip();
+        assertEquals(0, code);
+        assertEquals(Main.DEMO_LINE, printed);
+    }
+}

@@ -1378,3 +1378,110 @@ trusting a run.
 - 147 lines are left under the cap of 4,000. G2 gives 300 to the planted classes, the scoreboard, the
   `scoreboard` command and their test, so 153 are missing. Not decided here, for the manager. M7.9 names one
   more place to give back about 25 lines.
+
+## Planted-bug log
+
+### P1. Separation procedure for the planted-bug author: commands and listing (2026-11-22)
+
+The planted bugs were written by an AI agent started by the orchestrator for this step only, not by the agents
+that wrote the checks. It was told to work in a scratch copy from which the checks, the tests and the cases had
+been removed, not to read the tests while authoring, and not to run round 1.
+
+Run in Windows PowerShell, with the repo at commit `a0c99d3` (tag `checks-frozen`) and a clean working tree:
+
+```
+git clone --no-hardlinks C:\Users\Alex\Projects\eu261-rules-engine C:\scratch\eu261-planted-author
+Remove-Item -Recurse -Force C:\scratch\eu261-planted-author\src\main\java\rights\checks
+Remove-Item -Recurse -Force C:\scratch\eu261-planted-author\src\test
+Remove-Item -Recurse -Force C:\scratch\eu261-planted-author\cases
+Remove-Item -Recurse -Force C:\scratch\eu261-planted-author\.git
+Get-ChildItem -Recurse -Directory -Name C:\scratch\eu261-planted-author
+```
+
+- The last command printed these folders: `.github`, `.mvn`, `airports`, `docs`, `rules`, `src`, `tools`,
+  `.github\workflows`, `.mvn\wrapper`, `rules\eu261-2004`, `src\main`, `src\main\java`, `src\main\java\rights`,
+  `src\main\java\rights\engine`, `src\main\java\rights\io`, `src\main\java\rights\model`,
+  `src\main\java\rights\report`, `src\main\java\rights\rules`. No `src\main\java\rights\checks`, no `src\test`,
+  no `cases`, no `.git`.
+- Files at the top of the copy: `.gitattributes`, `.gitignore`, `DECISIONS.md`, `LICENSE`, `README.md`,
+  `demo.cmd`, `demo.sh`, `mvnw`, `mvnw.cmd`, `pom.xml`.
+- `.git` is removed for the reason G1 gives for the case author: history would bring the removed folders back.
+- The procedure removes folders only. `DECISIONS.md` (the M6 entries) and the README numbers block in the copy
+  still name checks by id and give the count per technique. The author read G1 to G3 and M8.4 of this file and
+  not the M6 entries.
+- Read in the original folder before the copy existed: `git status`, `git log --oneline`, `git tag -l`, the top
+  level listing, the first 200 lines of `docs/BUILD_PLAN.md` and the headings of this file. The last two are
+  also in the copy. Nothing under `src/test`, `src/main/java/rights/checks` or `cases` was opened at any point.
+- Read in the copy while authoring: the `engine`, `rules`, `io` and `model` sources,
+  `report/PlantedSection.java`, `report/Counts.java`, `report/LineCounter.java`, and the five CSV files of
+  `rules/eu261-2004`.
+- Files written in the copy and copied back with `Copy-Item`: `planted/table-mutants.csv`, `planted/REGISTER.csv`
+  and the four classes in `src/main/java/rights/planted`. `cmp` found each copied file the same as its source.
+- What this shows: the order of the work and what was in the folder. It does not show what an agent read. The
+  original folder is on the same machine, and the git tags show order only.
+
+### P2. The planted bugs as written (2026-11-22)
+
+- `planted/table-mutants.csv`: one data bug per row, columns `id,file,key,column,value`, each meant for
+  `RulePack.withPatch(file, key, column, value)` on the shipped pack. `planted/REGISTER.csv`: one row per bug,
+  columns `id,kind,description,authoring,equivalent_reason`. `kind` is `data` or `code`. `authoring` is
+  `separate-copy` for every row. `equivalent_reason` is empty unless the bug is listed as equivalent.
+- Read back with `Csv.read` from the copy, the register has 22 rows and the data file 18. `counts` in the repo
+  printed `Planted bugs registered: 22`.
+- Data bugs D01 to D18: eight threshold values (a "more than" reading at 4h00 on the long band and at 14 days of
+  notice, a value copied from the wrong band or window four times, a value in hours in a minutes column, 1499 for
+  "1500 km or less"), two amounts, one condition cell that makes an overlap, one that makes a gap, one wrong
+  citation, two care outcomes, two scope outcomes and one refund outcome. Each is described in the register.
+- Code bugs C01 to C04: exactly four, one of each kind spec section 8 requires, as G2 cut 5 decided.
+  `StrictThreeHourBucketer` (comparison operator at a threshold), `LatitudeTypoGreatCircle` (distance error),
+  `LocalClockBucketer` (local-time arithmetic in place of instants), `FirstMatchEvaluator` (first matching row).
+- Deviation in form. C02 and C04 are full copies of `GreatCircle` and `ExactlyOneEvaluator` with one change.
+  C01 and C03 call the normal `StandardBucketer` and change one thing, because a full copy of the bucketer is
+  about 90 counted lines and G3 left 147 for all of the planted work. C01 behaves as the normal code with `<=` in
+  place of `<` at `comp_delay_min`. C03 behaves as the normal code with the minutes taken between
+  `toLocalDateTime()` values.
+- C04 is listed as equivalent in the register, with its reason. The shipped pack has no gap and no overlap, so
+  the first matching row is the only one, and the bug engine uses the shipped pack only. Spec section 6 allows
+  EQUIVALENT set by hand only when the change cannot alter any outcome. P3 found no outcome it changed.
+- No prediction was written by the author. `planted/PREDICTIONS.csv` is for the checks owner.
+
+### P3. A liveness check of each bug, run by the author (2026-11-22)
+
+A helper in `C:\scratch\eu261-planted-harness` (outside the repo, not committed) compiled the `model`, `io`,
+`rules`, `engine` and `planted` packages of the copy with `javac --release 21`, built the normal engine with
+`EngineFactory.standard` and one engine per bug, ran `TableAudit` on each patched pack, and compared `decide`
+over 200,000 random flights with seed 20261122. The flights use the shipped airports, random UTC offsets, delays
+and re-routing gaps drawn often at the threshold edges, distances injected near 1,500 and 3,500 km, and one later
+time in four written one hour later at the same instant, as after a clock change. It reads none of the checks
+and is not a check of this repo. It says nothing about which frozen check catches which bug.
+
+Printed by that run:
+
+- Audit: D11 overlaps 12, D12 gaps 12, every other patched pack gaps 0 and overlaps 0.
+- Answer changed (in scope, amount, care or refund) in this many of the 200,000 flights: D01 225, D02 2266,
+  D03 5945, D04 58192, D05 1942, D06 1561, D07 718, D08 6217, D09 18768, D10 2716, D13 3393, D14 23888,
+  D15 22735, D16 22440, D17 20179, C01 1092, C02 872, C03 10932.
+- Trail changed with the answer the same: D18 11861 (the cited article only), and also D02 800, D08 2227,
+  C02 330.
+- Bug engine threw where the normal engine did not: D11 5596 (overlap), D12 3420 (gap).
+- No change at all: C04.
+- A first run had every pair of times at one airport written at the same offset. In it C03 changed nothing,
+  because every delay the bucketer measures is between two times at the same airport. Local-time arithmetic is
+  wrong only when those two times carry different offsets. The run above adds that case.
+
+### P4. Other changes in this step (2026-11-22)
+
+- `DataPaths`: `PLANTED_REGISTER` added to `all()`, as its comment asked the planted-bug team, and the comment
+  reworded. `FixturePathCaseTest` now walks it.
+- `README.md`: the numbers block refreshed from `counts` by script (M8.4, steps 2 and 3). The status line under
+  "How the tests were tested" now says the bugs are written and round 1 has not been run.
+- `java src\main\java\rights\Main.java counts` after this step: 3932 Java lines in 85 files (cap 4000), longest
+  line 120, largest class 160 lines. 68 lines are left for `PlantedBug`, `PlantedCatalogue`, `Scoreboard`, the
+  `scoreboard` command, `PlantedSection` and the one test per bug. G3 names the tests that may give lines back.
+  Not decided here.
+- `.\mvnw.cmd -B verify`: 220 tests, 0 failures, 0 errors, 1 skipped, exit 0. The author read only its summary
+  lines. Git Bash: the greps of criteria 17, 18, 22 and 24 printed nothing, and
+  `git diff --quiet checks-frozen -- src/main/java/rights/checks cases` exited 0.
+- Not done in this step: `planted/PREDICTIONS.csv`, the tag `planted-registered`, `PlantedBug`,
+  `PlantedCatalogue`, `Scoreboard`, the `scoreboard` command and round 1.
+- Scratch folders left on this machine: `C:\scratch\eu261-planted-author`, `C:\scratch\eu261-planted-harness`.

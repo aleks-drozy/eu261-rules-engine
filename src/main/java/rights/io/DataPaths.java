@@ -17,7 +17,7 @@ public final class DataPaths {
     public static final String RULE_PACK_NOTES = "rules/eu261-2004/PACK.md";
     /** Read by the README tests only. */
     public static final String README = "README.md";
-    /** Not in all() yet: the planted-bug team writes this file and then adds it there. */
+    /** The register of planted bugs, one row per bug. Read by the counts command. */
     public static final String PLANTED_REGISTER = "planted/REGISTER.csv";
     /** Not in all(): the page is written by the demo and the report command, and is not in git. */
     public static final String REPORT = "report/index.html";
@@ -26,6 +26,6 @@ public final class DataPaths {
     }
 
     public static List<String> all() {
-        return List.of(AIRPORTS, CASES, RULE_PACK, RULE_PACK_NOTES, README);
+        return List.of(AIRPORTS, CASES, RULE_PACK, RULE_PACK_NOTES, README, PLANTED_REGISTER);
     }
 }

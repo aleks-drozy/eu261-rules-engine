@@ -1,0 +1,19 @@
+id,file,key,column,value
+D01,thresholds.csv,comp_delay_full_long_min,value,241
+D02,thresholds.csv,notice_full_days,value,15
+D03,thresholds.csv,care_delay_medium_min,value,120
+D04,thresholds.csv,refund_delay_min,value,5
+D05,thresholds.csv,reroute_mid_early_max,value,60
+D06,thresholds.csv,reroute_short_late_lt,value,240
+D07,thresholds.csv,reduction_long_max,value,180
+D08,thresholds.csv,band_short_max_km,value,1499
+D09,compensation.csv,CP04,amount_eur,300
+D10,compensation.csv,CP15,amount_eur,600
+D11,compensation.csv,CP05,delay_bucket,3H_TO_LT_4H|GE_4H
+D12,compensation.csv,CP03,delay_bucket,GE_4H
+D13,care.csv,CA05,care,MEALS_AND_CALLS
+D14,care.csv,CA10,care,NONE
+D15,scope.csv,SC2,in_scope,N
+D16,scope.csv,SC3,in_scope,Y
+D17,refund.csv,RF2,refund,REFUND_OR_REROUTE
+D18,compensation.csv,CP03,article,Art 7(1)(b); Sturgeon para 61; Nelson para 40

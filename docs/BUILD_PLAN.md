@@ -393,6 +393,9 @@ cut. `DECISIONS.md` G2 holds the figures and the detail, and it wins over the te
 differ: plain HTML page, no what-if, no trace, round 1 only, four code bugs, no unit tests beyond those named in
 spec section 11, and `EngineTest` removed.
 
+Checkpoint re-run after M8, 2026-11-22: `DECISIONS.md` G3 holds the figure, the line budget for the planted work
+and the move of the `checks-frozen` tag to that commit.
+
 ### M7. Demo, reports, what-if and traceability
 
 Depends on: M6 and the gate. Does not touch `rights.checks` or `cases/`.

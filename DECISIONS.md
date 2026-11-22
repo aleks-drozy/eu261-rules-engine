@@ -183,6 +183,84 @@ must meet. Planted bugs, the review passes, the CI rehearsal and the cheat sheet
 - The planted-bug work that follows needs a separate agent under the separation procedure of spec section 8.
   This gate did not start one.
 
+### G3. Checkpoint after module 8, the line budget for the planted work, and the freeze tag moved (2026-11-22)
+
+- Run at commit `a964d62` (end of module 8), clean working tree, `target` deleted first.
+  - `.\mvnw.cmd -B verify`: 220 tests, 0 failures, 0 errors, 1 skipped, exit 0.
+  - `Measure-Command { .\demo.cmd }`: 6.04 seconds, exit 0, 28 lines, last line `report/index.html`. It printed
+    `Worked cases: 70 ran, 70 match`, `All checks: 123 ran, 123 PASS`, and gaps 0, overlaps 0 for each table.
+  - `java src\main\java\rights\Main.java counts`: 3853 Java lines in 81 files (cap 4000), longest line 120
+    characters (`PropertyChecks.java`), largest class 160 lines (`RulePack.java`), 123 checks, 70 worked cases,
+    0 planted bugs registered.
+- Checkpoint figure: 3853. That is 1,253 over the 2,600 line of spec section 8, and 147 under the cap. The
+  commit that adds this entry changes no Java file, and `counts` printed the same 3853 before it was made.
+- Cut order: all six items of spec section 16 were cut at G2. Nothing is left in it to cut. The never-cut items
+  stay.
+- Line budget for the planted work, left open in M7.9 and M8.8. G2 gave it 300 lines and 147 are left.
+  Decision:
+  - Rejected: the change M7.9 offers (part 3 of the demo running only the worked cases). Spec section 11 says
+    the demo runs every check.
+  - The planted work is built in its smallest form and nothing more: the four code bug classes of G2 cut 5, the
+    data bugs as rows of `planted/table-mutants.csv`, `PlantedBug`, `PlantedCatalogue`, `Scoreboard` with
+    `ScoreRow`, the `scoreboard` command with `--round`, `--frozen-at` and `--write`, `PlantedSection` reading
+    the latest evidence file, `scoreboard` added to `AsciiOutputTest`, and one parameterised test that compares
+    each bug's status with the latest evidence file.
+  - If that does not fit, the team that writes the scoreboard may give lines back under cut 6, from this list
+    only, in this order, and stops as soon as `counts` is at or under 4,000: (1) the three accessor tests of
+    `ThresholdsTest`, keeping its test of a broken thresholds file; (2) `RealPackTest`; (3) `CaseFileTest`,
+    keeping its test that a timestamp without an offset is refused, the guard against local-time arithmetic.
+    Whole-class figures from a per-file run of `LineCounter` at `a964d62` (a helper in
+    `C:\scratch\eu261-checkpoint`, not in the repo): `ThresholdsTest` 63, `RealPackTest` 43, `CaseFileTest` 97.
+    Each removal is logged in this file with where its claims are still tested, as G2 did for `EngineTest`.
+  - Not on that list, and not to be removed: the never-cut items, `CheckCatalogueTest`, `CasePackTest`,
+    `TableAuditTest`, `CheckRunnerTest`, `LineCounterTest`, `GreatCircleTest`, the honesty and structure tests,
+    `DeniedBoardingStubTest`, and every test of `RulePack.withPatch`, which the data bugs rest on.
+  - If it still does not fit, the team stops and reports. The cap is not raised.
+- Items the module workers left open, and what happens to each:
+  - Planted bugs, round 1, the `scoreboard` command, the `planted-registered` and `round1` tags: they need a
+    separate agent under the separation procedure of spec section 8. This checkpoint cannot start one, so they
+    are left to the orchestrator. Criteria 7 (two of its four tags), 8, 9 and 10 are not met yet.
+  - Criteria 11 and 13 (what-if, trace): cut at G2 and not restored. The 147 lines left are needed above.
+  - `demo --open`: not run, because it opens a browser on this machine and nobody is at it. Only its argument
+    handling is tested. Left as it is.
+  - Status statement, criterion 23: in `rules/eu261-2004/PACK.md` and `README.md`. `CHEAT_SHEET.md` is written
+    last by its own team. The what-if pack's `PACK.md` was cut at G2, so criterion 23 can show at most three of
+    its four files.
+  - `CHEAT_SHEET.md` (criterion 19, and its part of 23 and 24): its own team, last, from the finished code.
+  - Measured times in the README: the CI rehearsal team, from `evidence/timings.txt`. The README keeps "not run
+    yet" until then.
+  - Module 4's open points (the `GreatCircle` class, the engine's distances for C021, C022 and C056) were done
+    in module 5 (M5.1, M5.6). Module 5's open point (time checks across different UTC offsets) was done in
+    module 6 (M6.6). Nothing is left of either.
+  - Scratch folders under `C:\scratch\` from modules 6 and 8, the gate and this checkpoint are outside the repo
+    and left in place.
+- Second-opinion check, the repair named in M2.2. The step that was to run it reported that it did not
+  complete: the EUR-Lex page of the regulation (CELEX 32004R0261), its ELI link and the pages of both rulings
+  (CELEX 62007CJ0402 and 62010CJ0581) returned an AWS WAF challenge with an empty page, so its agent could not
+  read the sources and the step delivered no answers. Recorded as not done under "Disagreements" in
+  `cases/CASES_NOTES.md`. No case and no rule changed.
+- What this checkpoint found in `C:\scratch\eu261-second-opinion`, read and not changed: the brief and the fact
+  rows (written 09:25 to 09:26), an empty `sources/reg261.html` (09:27), and, written 10:08 to 10:16, a
+  `sources` folder, an answers file, notes and a comparison note. `sha256sum` gave the same value for each saved
+  `.html` page there as for the page of the same name in `C:\scratch\eu261-case-author\sources`, so the pages
+  were copied from the case author's folder. The brief told the second agent to open no other folder on this
+  machine. Who copied the pages in, and under what instructions the answers were written, could not be
+  confirmed here, so the files are not used as a second opinion and no figure from them goes into the README
+  or an evidence file. For the record only: a compare of that answers file with `cases/cases.csv`, run at this
+  checkpoint, found the four outcome cells equal in 66 rows and different in 4 (C036, C052, C055, C068). In
+  each of the 4 the pack says in scope and the answers file says out of scope, and each is a flight to or from
+  Iceland, Norway or Switzerland, the point of I5. A clean rerun, with the source pages saved by a person and
+  the copy step recorded, would settle it.
+- Fixed at this checkpoint: M8.7 quoted the grep of criterion 23 for the id of the consolidated version with
+  its pattern written out, so `DECISIONS.md` matched that grep and criterion 23 failed. The line is reworded and
+  says so. The grep now prints nothing. Spec section 3 keeps such patterns out of the repo for this reason.
+- The `checks-frozen` tag was at `9e420a7` (G2). This checkpoint adds a paragraph to `cases/CASES_NOTES.md`,
+  inside a folder that criterion 8 compares between `checks-frozen` and `round1`. Before the edit, `git diff
+  --quiet checks-frozen a964d62 -- src/main/java/rights/checks cases` exited 0 in Git Bash: modules 7 and 8
+  changed neither. No planted file and no `planted-registered` tag exist. So the tag is moved to the commit that
+  adds this entry, with `git tag -f checks-frozen`, and the freeze runs from there. The G2 figure of 3286 is the
+  count at `9e420a7`. The count at the new tagged commit is 3853. Tags are local and show order only.
+
 ## Interpretation log
 
 The reading choices behind `rules/eu261-2004`, each with the article or ruling it rests on and the date the
@@ -1283,8 +1361,9 @@ trusting a run.
 - `Measure-Command { .\demo.cmd }`: 5.05 seconds, exit 0, 28 lines, last line `report/index.html`.
 - Git Bash: the greps of criteria 17, 18, 22 and 24 printed nothing. `grep -c "Regulation (EU) 2026/2202"
   README.md` printed 2. `grep -rIl "2026/2202" . --exclude-dir=.git --exclude-dir=target --exclude-dir=report`
-  listed `DECISIONS.md`, `README.md` and `rules/eu261-2004/PACK.md`. `grep -rIl "02004R0261" . --exclude-dir=.git`
-  printed nothing.
+  listed `DECISIONS.md`, `README.md` and `rules/eu261-2004/PACK.md`. The grep of criterion 23 for the id of the
+  consolidated version printed nothing. (Reworded at G3: this line first quoted that grep with its pattern,
+  which made this file match it.)
 
 ### M8.8 Size after this module (2026-11-22)
 

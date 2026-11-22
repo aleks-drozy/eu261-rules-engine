@@ -307,3 +307,10 @@ None. The first run of the engine over this pack, on 2026-11-22 (`java src\main\
 printed `Worked cases: 70 ran, 70 match`. No case and no rule row was changed, so there is no disagreement to
 record. A match shows less than it might on the open points named in section 1, because the case author had
 read the build spec's default reading before writing the cases.
+
+Second-opinion check: not done. `DECISIONS.md` M2.2 names a repair: a fresh agent that has not read the build
+spec answers the 70 fact rows from the three sources, and every difference from this pack is written here. The
+run of that check in this build did not complete. The EUR-Lex page of the regulation, its ELI link and the
+pages of both rulings returned an AWS WAF challenge with an empty page. That agent reported that it could not
+read the sources, and the step delivered no answers to the build. No case and no rule row changed.
+`DECISIONS.md` G3 has the detail, including answer files found in a scratch folder that are not used here.

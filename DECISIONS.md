@@ -1154,3 +1154,148 @@ time 7)`, `Worked cases: 70`, `Planted bugs registered: 0`.
   and drop its audit test, which `TB-scope` to `TB-refund` repeat); this module could give back about 25 by
   having part 3 of the demo run only the worked cases through `CasesCommand`, at the cost of the demo no
   longer running the checks that spec section 11 says it runs.
+
+### M8.1 What module 8 built (2026-11-22)
+
+- `README.md`, to the outline of spec section 12, and six tests in `src/test/java/rights`: `ReadmeDriftTest`,
+  `ReadmeFirstScreenTest`, `AsciiOutputTest`, `AsciiSourceTest`, `StructureTest` and `FixturePathCaseTest`.
+- Public addition: `DataPaths.README` (`README.md`), also in `all()`, so `FixturePathCaseTest` checks the letter
+  case of the file the README tests open. A file saved as `readme.md` would pass on Windows and fail on Linux.
+- `src/main/java/rights/checks` and `cases/` were not touched. `git diff --quiet checks-frozen --
+  src/main/java/rights/checks cases` exited 0 in Git Bash before the commit.
+
+### M8.2 README choices (2026-11-22)
+
+- First line. The spec says the plain sentence is the first line of the README, and its outline puts the title
+  with its subtitle first, then the sentence. The README follows the outline: the display name as the `#` title,
+  then the plain sentence as the first line of text.
+- The sample block and the numbers block are the output of `sample` and `counts`, unchanged, inside a `text`
+  code fence between HTML comment markers (`<!-- sample:start -->`, `<!-- numbers:end -->` and so on), which
+  GitHub does not show.
+- The role line is the draft of spec section 12, word for word, under the words "Draft, for Alex to confirm
+  before any push". One sentence is added under it: the scoreboard does not exist yet, so that part of the line
+  holds only once round 1 has been run and recorded. Without it the line would claim something untrue today.
+- "What this shows" lists the six items of the outline. The last, measuring a test suite with hand-planted bugs,
+  is marked "Not run yet". CI is not in the list. The CI section says "Workflow file included, not yet run."
+- Times: "Measured times: not run yet", with no figure. Planted bugs: no figure. The README says no planted bug
+  has been written, round 1 has not been run, and round 2 was cut (G2).
+- The case wording is the one fixed in M2.2. The limit of spec section 11 is added in plain words: AI agents
+  wrote the engine on the same day from the same public text, so a match is agreement between two AI-written
+  things and not a lawyer's check.
+- "Which text is implemented" quotes the first line of `rules/eu261-2004/PACK.md`, then the one next-step line
+  of spec section 12. Nothing else about the amending regulation.
+- The only figures in the prose are exit codes, the release level and JDK versions, the read date taken from
+  `PACK.md` and the case id C001. Every count is in the two generated blocks.
+- Banned words of spec section 15: a case-insensitive whole-word grep of `README.md` for proves, never,
+  guarantees, "correct every time", property-based and perfect printed nothing.
+
+### M8.3 The tests (2026-11-22)
+
+- `ReadmeDriftTest` runs `counts` and `sample` through `Main.run`, so it compares with what the command prints
+  and checks exit 0. Normalising: line endings, trailing spaces, the code fence lines, and blank lines at either
+  end. A second test checks that the README holds the first line of `PACK.md` word for word, so the status
+  statement cannot drift apart between the two files.
+- `ReadmeFirstScreenTest` takes the text above the first line that starts with `## `. Code blocks, HTML comments
+  and headings are not prose. A sentence ends at `.`, `!` or `?` before a space, or at a blank line. More than 25
+  words fails. A test count is a number followed by "tests" or "JUnit tests", or Surefire's "Tests run:", anywhere
+  in the README. The first version of the pattern allowed a comma after the number, and it flagged "Round 2,
+  tests added" in the README, a false positive. The pattern now allows only thousands groups such as 1,024, and
+  the made-up README in the second test of the class holds that phrase, so the fix stays in place.
+- `AsciiOutputTest` runs `demo`, `sample` and `counts` through `Main.run` and removes every ASCII character from
+  the output. Anything left fails the test and is shown. The planted-bug team adds `scoreboard` to the list.
+- `AsciiSourceTest` reads every file of the eight types and reports the first byte at or above 128 in each. Only
+  `target/`, `.git/` and `report/` at the repo root are skipped. The Java package folder
+  `src/main/java/rights/report` has the same name as the generated folder (see B6), so the test also asserts that
+  `Counts.java` in it was read, and that `README.md` and `cases/cases.csv` were read.
+- `StructureTest` checks the three limits of `LineCounter` against its own constants, at most 40 airport rows,
+  an article and a note on every table row, and a source and a comparison on every threshold. There is one rule
+  pack, because the what-if pack was cut at the gate (G2), so the test checks that one, as the build plan's note
+  on this module says.
+- `FixturePathCaseTest` compares each entry of `DataPaths.all()` with the spelling `toRealPath()` returns,
+  relative to the repo root with forward slashes. A second test shows that `cases/cases.csv` written in capitals
+  does not match on this machine. Windows opens a file whatever the case, so a check with `Files.exists` would
+  pass here.
+- The tests of this module hold no unicode escape. The file-writing tool of this session turned one typed into a
+  first draft into the character itself, and `AsciiSourceTest` caught it on its first run.
+
+### M8.4 How to refresh the two README blocks (2026-11-22)
+
+`ReadmeDriftTest` fails when either block differs from its command. Any change to a Java file under `src` moves
+the line figures, and a change to the checks, the cases, the planted register or the engine can move the rest.
+
+1. Finish every Java and data change of the commit first.
+2. From the repo root run `java src/main/java/rights/Main.java counts` and
+   `java src/main/java/rights/Main.java sample`.
+3. In `README.md`, replace the lines between the opening fence line (three backticks and `text`) and the closing
+   fence line inside the `numbers:start` and `numbers:end` markers with the `counts` output, and inside the
+   `sample:start` and `sample:end` markers with the `sample` output. Copy the text unchanged. Leave the markers
+   and the fence lines as they are.
+4. Save with an editor as UTF-8 with no byte order mark, or with a script that writes ASCII. Do not redirect a
+   command into the README with `>`: Windows PowerShell 5.1 writes UTF-16.
+5. Run `.\mvnw.cmd -B "-Dtest=Readme*Test" test`, then `.\mvnw.cmd -B verify`, then commit.
+
+This module filled the blocks with a short Python script kept in its session scratch folder, outside the repo.
+It did steps 2 and 3 and nothing else.
+
+### M8.5 Tests moved and removed (2026-11-22)
+
+- G2 asked this module to move the article and source test of `RealPackTest` into `StructureTest` rather than
+  write it again. `RealPackTest.everyRowHasAnArticleAndEveryThresholdHasASource` was moved with the same
+  assertions. Only its messages changed.
+- G2 allowed this module to drop `RealPackTest.everyTableCoversEveryCombinationExactlyOnce`, and it is dropped.
+  The same audit of each table is run by the checks `TB-scope`, `TB-compensation`, `TB-care` and `TB-refund`,
+  which `CheckCatalogueTest` runs as one JUnit test each. The table names and their order are still asserted by
+  `RulePackTest` and `MainAuditTest`. `RealPackTest` keeps its file name test and its allowed values test.
+- Cut 6 of G2 (no unit tests beyond those named) was applied to this module's own tests. A first version had a
+  test of its helper on made-up input in five of the six classes. The ones in `AsciiOutputTest` and
+  `ReadmeDriftTest` were removed, and the one in `AsciiSourceTest` became two assertions on the real walk. The
+  faults tried by hand below cover them. Two stayed, because each is a few lines and without it the class could
+  pass while checking nothing: the made-up README in `ReadmeFirstScreenTest` and the capitals path in
+  `FixturePathCaseTest`.
+
+### M8.6 Faults tried by hand (2026-11-22)
+
+Each fault was applied to the working tree by a script in `C:\scratch\eu261-m8` (`fault.py`, not in the repo),
+the named test was run with `.\mvnw.cmd -B "-Dtest=<name>" test`, and the files were copied back from a backup in
+the same folder. `diff -r` against the backup was empty afterwards. Every run exited 1, for the reason shown.
+
+| Fault | Test | Reported |
+|---|---|---|
+| `Worked cases: 70` changed to 71 in the numbers block | `ReadmeDriftTest` | the counts block differs |
+| "All 5 tests pass." added above the first heading | `ReadmeFirstScreenTest` | `test count: 5 tests` |
+| a sentence of 26 words added above the first heading | `ReadmeFirstScreenTest` | `26 words: ...` |
+| a `.md` file holding the byte 0x96 put in `src/main/java/rights/report` | `AsciiSourceTest` | `src/main/java/rights/report/notes.md: byte 150 at offset 2` |
+| the sample printing a euro sign after `EUR` | `AsciiOutputTest` | `demo printed characters at or above 128` |
+| `DataPaths.CASES` spelled `Cases/cases.csv` | `FixturePathCaseTest` | expected `Cases/cases.csv` but was `cases/cases.csv` |
+| the article of scope row SC1 written without `Art` | `StructureTest` | `scope row SC1: 3(1)(a)` |
+| the date in the README's status statement changed | `ReadmeDriftTest` | README.md does not quote the first line of PACK.md |
+
+A file copied back keeps a modified time older than the class compiled from the fault, so Maven did not compile
+it again, and the next full verify failed on a fault already undone (a stale `DataPaths` class). The `target`
+folder was deleted and the build run again from clean. After restoring files by copy, delete `target` before
+trusting a run.
+
+### M8.7 Results (2026-11-22)
+
+- `.\mvnw.cmd -B "-Dtest=Ascii*Test" test`, `.\mvnw.cmd -B -Dtest=StructureTest test`,
+  `.\mvnw.cmd -B -Dtest=FixturePathCaseTest test` and `.\mvnw.cmd -B "-Dtest=Readme*Test" test`: each exit 0.
+- `.\mvnw.cmd -B verify`, run with no `target` folder: 220 tests, 0 failures, 0 errors, 1 skipped, exit 0.
+- `Measure-Command { .\demo.cmd }`: 5.05 seconds, exit 0, 28 lines, last line `report/index.html`.
+- Git Bash: the greps of criteria 17, 18, 22 and 24 printed nothing. `grep -c "Regulation (EU) 2026/2202"
+  README.md` printed 2. `grep -rIl "2026/2202" . --exclude-dir=.git --exclude-dir=target --exclude-dir=report`
+  listed `DECISIONS.md`, `README.md` and `rules/eu261-2004/PACK.md`. `grep -rIl "02004R0261" . --exclude-dir=.git`
+  printed nothing.
+
+### M8.8 Size after this module (2026-11-22)
+
+- `java src\main\java\rights\Main.java counts` printed, after this module: 3853 Java lines in 81 files, longest
+  line 120 characters (`PropertyChecks.java`), largest class 160 lines (`RulePack.java`).
+- The figure after module 7 was 3668, so this module added 185 against the G2 budget of 150, over by 35. A shell
+  count of the same kind of line gives: `StructureTest` 45, `ReadmeFirstScreenTest` 43, `ReadmeDriftTest` 41,
+  `AsciiSourceTest` 36, `FixturePathCaseTest` 29, `AsciiOutputTest` 20 (214 in new tests), `DataPaths` 1 more,
+  and `RealPackTest` 30 fewer (73 to 43).
+- A first version added 250. It was cut to 185 by removing the helper tests named in M8.5, writing the
+  first-screen rule with two regular expressions instead of a loop, and checking the one pack there is.
+- 147 lines are left under the cap of 4,000. G2 gives 300 to the planted classes, the scoreboard, the
+  `scoreboard` command and their test, so 153 are missing. Not decided here, for the manager. M7.9 names one
+  more place to give back about 25 lines.

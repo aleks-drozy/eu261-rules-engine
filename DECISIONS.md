@@ -1543,3 +1543,36 @@ wrote the planted bugs.
   the scoreboard command and checks that its output is ASCII; that output is captured by the test and was not
   read. `ScoreboardTest` compares against the latest evidence file, so it joins in the commit that adds
   `evidence/round1.txt`.
+
+### P6. Round 1 (2026-11-22)
+
+- Tag `planted-registered` is on `d35669e`, the commit that adds the scoreboard. The predictions are in
+  `a2d48ca`, before it. `git merge-base --is-ancestor checks-frozen planted-registered` exited 0.
+- Command, run once from the repo root in Git Bash at `d35669e` with a clean tree:
+  `java src/main/java/rights/Main.java scoreboard --round 1 --frozen-at a0c99d3dbdd8c9f0d76d1bf62571660243d8d3bc --write evidence/round1.txt`.
+  The hash is `git rev-parse checks-frozen`. Exit 0, about 8 seconds. Java wrote the file as UTF-8; it is ASCII.
+- `.\mvnw.cmd -B verify` with the file in place and nothing else changed: 211 tests, 0 failures, 0 errors, 1
+  skipped, exit 0. The file was then committed alone and unchanged as the commit tagged `round1`
+  (`sha256sum` of the file before the commit: `073f54c52a769a4bbc2582291f1ca5d95e29a2bd3fc8f1b9c3f023aa97e3e08f`). In Git Bash,
+  `git diff --quiet checks-frozen round1 -- src/main/java/rights/checks cases` exited 0.
+- Totals line of the file: `planted 22, caught 19, survived 2, did not run 0, equivalent 1`.
+- Survived: D18 (wrong article in the trail of row CP03) and C02 (latitude slip in the distance formula).
+  Equivalent: C04, by the register. Caught: the other 19. No bug was DID_NOT_RUN: D11 and D12 make the engine
+  throw on some flights, but the table check `TB-compensation` returns FAIL for both, and a FAIL decides.
+- Predictions against the file, compared by a short script in `C:\scratch\eu261-testlead` (outside the repo):
+  all 22 held. For each caught bug the predicted check is among its killing checks; D18 and C02 were predicted
+  to survive and did; C04 was predicted equivalent. Most bugs were also caught by checks not predicted, mostly
+  worked cases; the file lists every killing check.
+- What round 1 says about the checks. They compare answers only (in scope, amount, care, refund), so a fault
+  that changes only the explain trail passes them all. And every boundary check injects its distance, so the
+  only checks that run the distance formula are the worked cases and the time checks, on their own routes.
+- Round 2 is not done (P5): no check is added for D18 or C02. Both are listed in the README as bugs these checks
+  cannot catch, with C04 and the reason for it.
+- Added after the tag, in the next commit: `ScoreboardTest` (one dynamic test per bug, the status now against
+  the status in the latest evidence file), `ROUND1` in `DataPaths.all()`, the README status and limits, and the
+  numbers block refreshed by the M8.4 steps. `counts` after it: 3999 Java lines in 87 files, cap 4000.
+- Fault tried by hand on `ScoreboardTest`: with the D18 status in a copy of the evidence file changed from
+  SURVIVED to CAUGHT, `.\mvnw.cmd -B -Dtest=ScoreboardTest test` exited 1 with 22 run and 1 failure, naming D18.
+  The file was restored with `git checkout`. `git show round1:evidence/round1.txt | sha256sum` gives the same
+  value as before the commit. On this machine `core.autocrlf` is true, so the restored working copy has CRLF
+  line ends; git stores LF.

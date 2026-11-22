@@ -34,6 +34,6 @@ public final class DataPaths {
 
     public static List<String> all() {
         return List.of(AIRPORTS, CASES, RULE_PACK, RULE_PACK_NOTES, README, PLANTED_REGISTER, PLANTED_MUTANTS,
-                PLANTED_PREDICTIONS);
+                PLANTED_PREDICTIONS, ROUND1);
     }
 }

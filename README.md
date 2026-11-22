@@ -28,7 +28,8 @@ Worked cases, as the `sample` command prints them. The engine decides every cell
 - Boundary value testing: both sides of every threshold, and exactly on the line.
 - Seeded property checks: fixed-seed random loops with no shrinking and no generator library. A failure prints
   the seed and the case.
-- Measuring a test suite with hand-planted bugs. Not run yet: see "How the tests were tested".
+- Measuring a test suite with hand-planted bugs: a scoreboard of which bugs the checks catch, with the
+  survivors listed. See "How the tests were tested".
 
 ## Role
 
@@ -37,7 +38,7 @@ Draft, for Alex to confirm before any push:
 > Commissioned and directed by Alex. Designed, written and tested by AI coding agents to his brief. Verified by
 > the tests and the scoreboard in this repo.
 
-The scoreboard does not exist yet. That part of the line holds only once round 1 has been run and recorded.
+The scoreboard is the `scoreboard` command. Its first round is recorded in `evidence/round1.txt`.
 
 ## How to run
 
@@ -85,7 +86,7 @@ block and the command output differ.
 
 <!-- numbers:start -->
 ```text
-Java lines (non-blank, non-comment, src/main plus src/test): 3977 in 86 files (cap 4000)
+Java lines (non-blank, non-comment, src/main plus src/test): 3999 in 87 files (cap 4000)
 Longest line: 120 characters at src/main/java/rights/checks/PropertyChecks.java:43 (limit 120)
 Largest class: 160 lines in src/main/java/rights/rules/RulePack.java (limit 200)
 Checks in the catalogue: 123 (worked case 70, boundary 34, property 8, table 4, time 7)
@@ -128,10 +129,31 @@ freeze by a separate agent that works in a copy of the repo without the checks, 
 instructed not to read them; a prediction for each bug, committed before the run; round 1 run against the
 frozen checks and committed unchanged. Tags are local and can be moved, so they show tag order and nothing more.
 
-Status: the planted bugs are written and listed in `planted/REGISTER.csv` (the numbers block gives the count).
-A prediction for each bug is in `planted/PREDICTIONS.csv`, committed before the scoreboard was first run. Round
-1 has not been run yet. Round 2 (new tests for the bugs that survive round 1) was cut at the size checkpoint
-(`DECISIONS.md` G2 and P5) and is not done in this build.
+The planted bugs are listed in `planted/REGISTER.csv`: rows of the rule pack changed one cell at a time, and
+four wrong classes in `rights.planted`. A prediction for each bug is in `planted/PREDICTIONS.csv`, committed
+before the scoreboard was first run. Round 1 ran every check against every bug engine and is in
+`evidence/round1.txt`, committed as the `scoreboard` command wrote it, at the tag `round1`. Its totals line:
+
+```text
+planted 22, caught 19, survived 2, did not run 0, equivalent 1
+```
+
+Each prediction held: the predicted check is among the checks that caught the bug, or the bug was predicted not
+to be caught and was not. Round 2 (new checks for the survivors, then a second run) was cut at the size
+checkpoint and is not done in this build (`DECISIONS.md` G2 and P5). The demo prints the round 1 lines, and
+`ScoreboardTest` fails if the scoreboard stops giving the statuses in the evidence file.
+
+Bugs these checks cannot catch, from round 1:
+
+- D18, survived: the short band delay row cites the middle band article. Every check compares in scope,
+  amount, care and refund, and none compares the article in the explain trail. `ExplainTest` pins the explain
+  text of one worked case for the shipped pack, but it is a JUnit test outside the catalogue, so the scoreboard
+  does not run it against a bug.
+- C02, survived: a slip in the distance formula uses the cosine of one latitude twice. The boundary checks
+  inject their distances, and no worked case changes its answer under the slip. `GreatCircleTest` checks the
+  shipped formula only.
+- C04, equivalent: an evaluator that takes the first matching row. With the shipped pack every combination
+  matches exactly one row, so no answer can change. It is the table checks that keep it that way.
 
 The bugs are hand-planted. This is not mutation testing. A mutation tool such as PIT is a natural next step.
 
@@ -156,6 +178,8 @@ Next step: a second rule pack for Regulation (EU) 2026/2202, so the two can be c
   arithmetic, not distances from a reference.
 - The what-if command and the traceability file were cut at the size checkpoint (`DECISIONS.md` G2) and are
   not built.
+- Two planted bugs survive round 1 and round 2 is not done, so the checks do not compare the article cited in
+  the explain trail, and no check tests the distance formula on its own (see "How the tests were tested").
 
 ## CI
 

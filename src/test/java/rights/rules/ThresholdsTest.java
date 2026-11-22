@@ -1,6 +1,5 @@
 package rights.rules;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -14,46 +13,18 @@ import org.junit.jupiter.api.io.TempDir;
 import rights.io.Csv;
 import rights.io.CsvException;
 
-/** Made-up thresholds only. The real names and numbers live in the rule pack, not in this test. */
+/**
+ * Made-up thresholds only. The real names and numbers live in the rule pack, not in this test. The three
+ * accessor tests were given back for the planted work (DECISIONS.md P5): the boundary checks read every real
+ * threshold through its accessor, so a wrong accessor fails them.
+ */
 class ThresholdsTest {
 
     private static final String HEADER = "name,value,unit,comparison,source";
     private static final String WAIT = "toy_wait_min,45,minutes,wait at or above,Toy rule 1";
-    private static final String NOTICE = "toy_notice_days,3,days,notice at or above,Toy rule 2";
-    private static final String RANGE = "toy_range_km,800,km,distance at or below,Toy rule 3";
 
     @TempDir
     Path dir;
-
-    @Test
-    void eachThresholdIsReadThroughTheMethodForItsUnit() throws IOException {
-        Thresholds thresholds = load(HEADER, WAIT, NOTICE, RANGE);
-        assertEquals(45, thresholds.minutes("toy_wait_min"));
-        assertEquals(3, thresholds.days("toy_notice_days"));
-        assertEquals(800, thresholds.km("toy_range_km"));
-        assertEquals(List.of("toy_wait_min", "toy_notice_days", "toy_range_km"), thresholds.names());
-        assertEquals("Toy rule 2", thresholds.source("toy_notice_days"));
-        assertEquals("distance at or below", thresholds.comparison("toy_range_km"));
-    }
-
-    @Test
-    void anUnknownNameIsAnErrorThatNamesIt() throws IOException {
-        Thresholds thresholds = load(HEADER, WAIT);
-        IllegalArgumentException e =
-                assertThrows(IllegalArgumentException.class, () -> thresholds.minutes("toy_missing"));
-        assertEquals("unknown threshold: toy_missing", e.getMessage());
-        assertThrows(IllegalArgumentException.class, () -> thresholds.source("toy_missing"));
-    }
-
-    @Test
-    void askingInTheWrongUnitIsAnError() throws IOException {
-        Thresholds thresholds = load(HEADER, WAIT, NOTICE, RANGE);
-        IllegalArgumentException e =
-                assertThrows(IllegalArgumentException.class, () -> thresholds.days("toy_wait_min"));
-        assertEquals("threshold toy_wait_min is in minutes and was asked for in days", e.getMessage());
-        assertThrows(IllegalArgumentException.class, () -> thresholds.km("toy_notice_days"));
-        assertThrows(IllegalArgumentException.class, () -> thresholds.minutes("toy_range_km"));
-    }
 
     @Test
     void aBadUnitAMissingSourceOrARepeatedNameIsRefusedWithItsLine() {

@@ -1485,3 +1485,61 @@ Printed by that run:
 - Not done in this step: `planted/PREDICTIONS.csv`, the tag `planted-registered`, `PlantedBug`,
   `PlantedCatalogue`, `Scoreboard`, the `scoreboard` command and round 1.
 - Scratch folders left on this machine: `C:\scratch\eu261-planted-author`, `C:\scratch\eu261-planted-harness`.
+
+### P5. Predictions, the scoreboard, and the lines given back for it (2026-11-22)
+
+This step was done by the testing team lead of the build, acting as the checks owner. It is not the agent that
+wrote the planted bugs.
+
+- Predictions. `planted/PREDICTIONS.csv` (columns `id,predicted,why`) was written from a reading of the frozen
+  checks and of `planted/REGISTER.csv`, before any bug engine had been run against a check. It was committed on
+  its own, as `a2d48ca`, before the scoreboard code existed in the repo. That commit changes one CSV file that no
+  code read at that commit, so `mvnw verify` was not run for it. Three bugs are predicted not to be caught: D18
+  (no check compares the article in the trail), C02 (the boundary checks inject their distances) and C04
+  (registered equivalent).
+- C04 is accepted as equivalent. With the shipped pack every set of buckets matches exactly one row, which the
+  table checks show, so the first matching row is the only one. The table audit is what guards an
+  exactly-one evaluator against row order. No change to the register.
+- Scoreboard. `PlantedCatalogue.all(root)` reads the register, the data rows and the predictions. A data bug is
+  the shipped pack through `RulePack.withPatch` with the normal parts; a code bug swaps one part of the normal
+  engine (`C01` and `C03` the bucketer, `C02` the distance, `C04` the evaluator). `Scoreboard.run` runs every
+  check of the catalogue through `CheckRunner` against each bug engine and applies the scoring rule of spec
+  section 6: CAUGHT when a check returns FAIL; when none does, EQUIVALENT if the register gives a reason, else
+  DID_NOT_RUN if a check returned ERROR, else SURVIVED. A register reason never hides a FAIL. `scoreboard`
+  prints the round; `scoreboard --round N --frozen-at <hash> --write <file>`, flags in that order, also writes it
+  as UTF-8. Bug lines are `id | status | killing checks | predicted`, survivors first, with every killing check.
+- Deviation in form. `PlantedBug` is a record nested in `PlantedCatalogue`, as `ScoreRow` is in `Scoreboard`, and
+  it has two parts beyond the spec's five: `equivalentReason` and `predicted`. `Scoreboard.run(checks, bugs)`
+  needs both and has no other way to get them. Nesting saves the lines of a separate file.
+- `PlantedSection` now reads `evidence/round1.txt` and `evidence/round2.txt`: one totals line per round ("not
+  run" when the file is absent), then the bug lines of the latest round as the file has them. The demo, the HTML
+  page and `ScoreboardTest` read it. `scoreboard` is added to `AsciiOutputTest`.
+- Lines. After the scoreboard, the command, `PlantedSection` and the test, `counts` printed 4149, over the cap of
+  4,000. The give-back list of G3 was applied in its order and all of it was needed:
+  1. `ThresholdsTest`: the three accessor tests are removed and its test of a broken thresholds file stays.
+     Still tested: `minutes`, `days` and `km` are how the bucketer reads every threshold, and the 34 boundary
+     checks cross each one; `names`, `source` and `comparison` are read by `StructureTest` and
+     `CheckCatalogueTest`. No longer tested: the messages for an unknown threshold name and for a threshold
+     asked for in the wrong unit.
+  2. `RealPackTest` is removed. Still tested: the folder and `PACK.md` spellings (`FixturePathCaseTest`), the five
+     file names (`RulePack.load` opens each by its fixed name), a care, refund or scope value outside its list
+     (refused by the loader, M3.2), and the amount being one of the seven (`PR-05`, on 2,000 drawn cases). No
+     longer tested: that the folder holds no other file, and that every one of the seven amounts appears in the
+     compensation table.
+  3. `CaseFileTest`: its test that a timestamp without an offset is refused stays. Removed: the field by field
+     round trip, the bad enum value, the row whose cells do not fit its event, and `matches` ignoring distance and
+     trail. Still tested: the 70 real rows load and decide as written (`CasePackTest`, the `WC-` checks), quoted
+     fields with commas (`CsvTest`), and `matches` with a real distance and trail (`MainCasesTest`, all cases
+     match). No longer tested: the refusal messages for a bad enum value and for a row whose cells do not fit
+     its event, and `matches` returning false for each outcome field on its own.
+  Then the new code itself was made smaller (`PlantedBug` nested, the latest-round lookup inlined, one helper
+  folded), which took the figure to 3999 with `ScoreboardTest` in place. G3 lets no other test be removed.
+- Round 2 stays cut. G2 cut 4 cut it at the size checkpoint and the step that started this work asked for it.
+  With every line G3 allows given back, one line is left under the cap. A test for a survivor is a new check in
+  the catalogue, which is Java, and the smallest pair sketched for the expected survivors (an article check for
+  D18 and a both-ways distance property for C02) would take about 15 lines. It was not written. So no test for a survivor is added, round
+  2 is not run, and the README lists every survivor of round 1 as a bug these checks cannot catch.
+- Not run until the tag: the scoreboard against any bug engine. `mvnw verify` runs `AsciiOutputTest`, which runs
+  the scoreboard command and checks that its output is ASCII; that output is captured by the test and was not
+  read. `ScoreboardTest` compares against the latest evidence file, so it joins in the commit that adds
+  `evidence/round1.txt`.

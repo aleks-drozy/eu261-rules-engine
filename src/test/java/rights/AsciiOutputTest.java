@@ -9,12 +9,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** The console output of demo, sample and counts is ASCII only. The planted-bug team adds scoreboard here. */
+/** The console output of demo, sample, counts and scoreboard is ASCII only. */
 class AsciiOutputTest {
 
     @Test
-    void demoSampleAndCountsPrintOnlyAscii() {
-        for (String command : List.of("demo", "sample", "counts")) {
+    void demoSampleCountsAndScoreboardPrintOnlyAscii() {
+        for (String command : List.of("demo", "sample", "counts", "scoreboard")) {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             Main.run(new String[] {command}, new PrintStream(bytes, true, StandardCharsets.UTF_8));
             String printed = bytes.toString(StandardCharsets.UTF_8);

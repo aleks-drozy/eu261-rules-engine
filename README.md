@@ -85,7 +85,7 @@ block and the command output differ.
 
 <!-- numbers:start -->
 ```text
-Java lines (non-blank, non-comment, src/main plus src/test): 3932 in 85 files (cap 4000)
+Java lines (non-blank, non-comment, src/main plus src/test): 3977 in 86 files (cap 4000)
 Longest line: 120 characters at src/main/java/rights/checks/PropertyChecks.java:43 (limit 120)
 Largest class: 160 lines in src/main/java/rights/rules/RulePack.java (limit 200)
 Checks in the catalogue: 123 (worked case 70, boundary 34, property 8, table 4, time 7)
@@ -129,8 +129,9 @@ instructed not to read them; a prediction for each bug, committed before the run
 frozen checks and committed unchanged. Tags are local and can be moved, so they show tag order and nothing more.
 
 Status: the planted bugs are written and listed in `planted/REGISTER.csv` (the numbers block gives the count).
-No prediction is committed yet and round 1 has not been run. Round 2 (new tests for the bugs that survive round
-1) was cut at the size checkpoint (`DECISIONS.md` G2) and is not done in this build.
+A prediction for each bug is in `planted/PREDICTIONS.csv`, committed before the scoreboard was first run. Round
+1 has not been run yet. Round 2 (new tests for the bugs that survive round 1) was cut at the size checkpoint
+(`DECISIONS.md` G2 and P5) and is not done in this build.
 
 The bugs are hand-planted. This is not mutation testing. A mutation tool such as PIT is a natural next step.
 

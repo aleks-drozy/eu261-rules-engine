@@ -1,14 +1,21 @@
 package rights;
 
+import java.io.IOException;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import rights.checks.Check;
+import rights.checks.CheckCatalogue;
 import rights.engine.Engine;
 import rights.engine.EngineFactory;
 import rights.io.CaseFile;
 import rights.io.CaseFile.CaseRow;
 import rights.io.DataPaths;
+import rights.planted.PlantedCatalogue;
+import rights.planted.Scoreboard;
 import rights.report.AuditCommand;
 import rights.report.CasesCommand;
 import rights.report.ConsoleReport;
@@ -22,7 +29,7 @@ import rights.rules.RulePackException;
 public final class Main {
 
     static final String USAGE = "usage: demo [--open] | sample | report | counts | audit [--pack <dir>] | cases"
-            + " | check --case <id> [--explain]";
+            + " | check --case <id> [--explain] | scoreboard [--round N --frozen-at <hash> --write <file>]";
 
     private Main() {
     }
@@ -53,6 +60,9 @@ public final class Main {
         if (args[0].equals("audit")) {
             return audit(args, out);
         }
+        if (args[0].equals("scoreboard")) {
+            return scoreboard(args, out);
+        }
         if (args[0].equals("cases") && args.length == 1) {
             return cases(null, false, out);
         }
@@ -77,6 +87,31 @@ public final class Main {
             return AuditCommand.run(RulePack.load(Path.of(dir)), out);
         } catch (RulePackException e) {
             out.println("audit: the rule pack cannot be loaded: " + e.getMessage());
+            return 1;
+        }
+    }
+
+    /** Prints the scoreboard. With --round, --frozen-at and --write, in that order, it also writes it to the file. */
+    private static int scoreboard(String[] args, PrintStream out) {
+        boolean write = args.length == 7 && args[1].equals("--round") && args[3].equals("--frozen-at")
+                && args[5].equals("--write");
+        if (args.length != 1 && !write) {
+            out.println(USAGE);
+            return 2;
+        }
+        try {
+            List<Check> checks = CheckCatalogue.all(Path.of(""));
+            List<Scoreboard.ScoreRow> rows = Scoreboard.run(checks, PlantedCatalogue.all(Path.of("")));
+            String text = Scoreboard.text(write ? args[2] : "not recorded", write ? args[4] : "not given",
+                    checks.size(), rows);
+            out.print(text);
+            if (write) {
+                Files.writeString(Path.of(args[6]), text, StandardCharsets.UTF_8);
+                out.println("Written to " + args[6].replace('\\', '/'));
+            }
+            return 0;
+        } catch (IOException | RuntimeException e) {
+            out.println("scoreboard: " + String.valueOf(e.getMessage()).replace('\\', '/'));
             return 1;
         }
     }

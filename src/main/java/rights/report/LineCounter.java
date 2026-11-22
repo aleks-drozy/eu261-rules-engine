@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -33,7 +32,7 @@ public final class LineCounter {
 
     /** Figures for a whole source tree. With no files every number is 0 and both names are "none". */
     public record Totals(int files, int codeLines, int longestLine, String longestLineAt, int largestClass,
-            String largestClassFile, List<FileCount> perFile) {
+            String largestClassFile) {
     }
 
     private LineCounter() {
@@ -46,9 +45,8 @@ public final class LineCounter {
         List<FileCount> perFile = new ArrayList<>();
         try {
             for (Path file : javaFiles(src)) {
-                List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
                 String shown = root.relativize(file).toString().replace('\\', '/');
-                perFile.add(countFile(shown, lines));
+                perFile.add(countFile(shown, Files.readAllLines(file, StandardCharsets.UTF_8)));
             }
         } catch (IOException e) {
             throw new UncheckedIOException("cannot read Java sources under " + src, e);
@@ -104,23 +102,14 @@ public final class LineCounter {
                 largestFile = f.path();
             }
         }
-        return new Totals(perFile.size(), code, longest, longestAt, largest, largestFile, List.copyOf(perFile));
+        return new Totals(perFile.size(), code, longest, longestAt, largest, largestFile);
     }
 
+    /** Sorted by the path written with forward slashes, so the order is the same on every operating system. */
     private static List<Path> javaFiles(Path src) throws IOException {
-        List<String> names = new ArrayList<>();
         try (Stream<Path> walk = Files.walk(src)) {
-            for (Path p : (Iterable<Path>) walk::iterator) {
-                if (Files.isRegularFile(p) && p.getFileName().toString().endsWith(".java")) {
-                    names.add(p.toString().replace('\\', '/'));
-                }
-            }
+            return walk.filter(p -> Files.isRegularFile(p) && p.getFileName().toString().endsWith(".java"))
+                    .map(p -> p.toString().replace('\\', '/')).sorted().map(Path::of).toList();
         }
-        Collections.sort(names);
-        List<Path> sorted = new ArrayList<>();
-        for (String name : names) {
-            sorted.add(Path.of(name));
-        }
-        return sorted;
     }
 }

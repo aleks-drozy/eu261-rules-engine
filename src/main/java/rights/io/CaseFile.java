@@ -73,7 +73,10 @@ public final class CaseFile {
         return row.has(column) ? row.timestamp(column) : null;
     }
 
-    /** Refuses a row whose filled and empty cells do not fit its event type. */
+    /**
+     * Refuses a row whose filled and empty cells do not fit its event type, and a row that breaks a value rule of
+     * docs/CASE_FORMAT.md that would otherwise still get an answer (review findings of 2026-11-22).
+     */
     private static void checkShape(CsvRow row, CaseFacts f) {
         boolean anyActual = f.actualDep() != null || f.actualArr() != null;
         boolean bothActual = f.actualDep() != null && f.actualArr() != null;
@@ -88,5 +91,17 @@ public final class CaseFile {
         if (anyReroute && !bothReroute) {
             throw row.error("reroute_dep and reroute_arr must both be filled or both be empty");
         }
+        if (f.origin().equals(f.destination()) || (f.distanceKmOverride() != null && f.distanceKmOverride() <= 0)) {
+            throw row.error("origin and destination must differ, and a distance_km_override must be above 0");
+        }
+        if (landsFirst(f.schedDep(), f.schedArr()) || landsFirst(f.actualDep(), f.actualArr())
+                || landsFirst(f.rerouteDep(), f.rerouteArr())) {
+            throw row.error("each arrival must be later than its departure");
+        }
+    }
+
+    /** True when both times are given and the arrival is not later than the departure. */
+    private static boolean landsFirst(OffsetDateTime departure, OffsetDateTime arrival) {
+        return departure != null && arrival != null && !arrival.isAfter(departure);
     }
 }

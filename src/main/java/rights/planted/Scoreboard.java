@@ -12,8 +12,8 @@ import rights.planted.PlantedCatalogue.PlantedBug;
 
 /**
  * Runs every check against every planted bug and scores the bug (spec section 6). CAUGHT: at least one check
- * returns FAIL. EQUIVALENT: nothing fails and the register marks the bug equivalent with a reason. DID_NOT_RUN:
- * nothing fails and at least one check returns ERROR. SURVIVED: every check passes.
+ * returns FAIL. DID_NOT_RUN: nothing fails and at least one check returns ERROR. EQUIVALENT: every check passes
+ * and the register marks the bug equivalent with a reason. SURVIVED: every check passes and there is no reason.
  */
 public final class Scoreboard {
 
@@ -50,14 +50,15 @@ public final class Scoreboard {
         return rows;
     }
 
+    /** An ERROR outranks the register reason: a bug that makes the engine throw has changed an outcome. */
     private static String status(List<String> killers, boolean error, PlantedBug bug) {
         if (!killers.isEmpty()) {
             return "CAUGHT";
         }
-        if (!bug.equivalentReason().isBlank()) {
-            return "EQUIVALENT";
+        if (error) {
+            return "DID_NOT_RUN";
         }
-        return error ? "DID_NOT_RUN" : "SURVIVED";
+        return bug.equivalentReason().isBlank() ? "SURVIVED" : "EQUIVALENT";
     }
 
     /** The round as text: a header, the totals on the fourth line, then one line per bug, survivors first. */

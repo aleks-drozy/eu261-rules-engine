@@ -5,7 +5,9 @@ import java.io.PrintStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 import rights.checks.Check;
 import rights.checks.CheckCatalogue;
@@ -44,72 +46,81 @@ public final class Main {
 
     /** Runs one command and returns the exit code: 0 success, 1 failed check, 2 bad usage. */
     static int run(String[] args, PrintStream out) {
-        if (args.length == 0) {
-            out.println(USAGE);
-            return 2;
-        }
+        String command = args.length == 0 ? "" : args[0];
         boolean alone = args.length == 1;
-        boolean open = args.length == 2 && args[1].equals("--open");
-        boolean demo = args[0].equals("demo") && (alone || open);
-        if (demo || alone && (args[0].equals("sample") || args[0].equals("report"))) {
-            return show(args[0], open, out);
-        }
-        if (args[0].equals("counts") && alone) {
-            return counts(out);
-        }
-        if (args[0].equals("audit")) {
-            return audit(args, out);
-        }
-        if (args[0].equals("scoreboard")) {
-            return scoreboard(args, out);
-        }
-        if (args[0].equals("cases") && args.length == 1) {
-            return cases(null, false, out);
-        }
-        boolean explain = args.length == 4 && args[3].equals("--explain");
-        if (args[0].equals("check") && args.length >= 3 && args[1].equals("--case") && (args.length == 3 || explain)) {
-            return cases(args[2], explain, out);
-        }
+        return switch (command) {
+            case "demo" -> alone || (args.length == 2 && args[1].equals("--open")) ? show(command, !alone, out)
+                    : usage(out);
+            case "sample", "report" -> alone ? show(command, false, out) : usage(out);
+            case "counts" -> alone ? counts(out) : usage(out);
+            case "cases" -> alone ? cases(null, false, out) : usage(out);
+            case "check" -> check(args, out);
+            case "audit" -> audit(args, out);
+            case "scoreboard" -> scoreboard(args, out);
+            default -> usage(out);
+        };
+    }
+
+    private static int usage(PrintStream out) {
         out.println(USAGE);
         return 2;
     }
 
+    /** check --case <id>, with --explain as an optional last flag. */
+    private static int check(String[] args, PrintStream out) {
+        boolean explain = args.length == 4 && args[3].equals("--explain");
+        if (args.length >= 3 && args[1].equals("--case") && (args.length == 3 || explain)) {
+            return cases(args[2], explain, out);
+        }
+        return usage(out);
+    }
+
     /** audit checks the shipped rule pack. audit --pack <dir> checks another pack folder. */
     private static int audit(String[] args, PrintStream out) {
-        String dir = DataPaths.RULE_PACK;
-        if (args.length == 3 && args[1].equals("--pack")) {
-            dir = args[2];
-        } else if (args.length != 1) {
-            out.println(USAGE);
-            return 2;
+        boolean pack = args.length == 3 && args[1].equals("--pack");
+        if (!pack && args.length != 1) {
+            return usage(out);
         }
         try {
-            return AuditCommand.run(RulePack.load(Path.of(dir)), out);
+            return AuditCommand.run(RulePack.load(Path.of(pack ? args[2] : DataPaths.RULE_PACK)), out);
+        } catch (InvalidPathException e) {
+            return usage(out);
         } catch (RulePackException e) {
             out.println("audit: the rule pack cannot be loaded: " + e.getMessage());
             return 1;
         }
     }
 
-    /** Prints the scoreboard. With --round, --frozen-at and --write, in that order, it also writes it to the file. */
+    /**
+     * Prints the scoreboard. With --round, --frozen-at and --write, in that order, it also writes it to a new
+     * file, and a file that exists already is refused before anything runs. The round and the hash are written
+     * into the file, so the round must be a number with at most one letter after it, and the hash 7 to 40
+     * lowercase hex digits. Anything else is bad usage.
+     */
     private static int scoreboard(String[] args, PrintStream out) {
-        boolean write = args.length == 7 && args[1].equals("--round") && args[3].equals("--frozen-at")
-                && args[5].equals("--write");
+        boolean write = args.length == 7 && args[1].equals("--round") && args[2].matches("\\d+[a-z]?")
+                && args[3].equals("--frozen-at") && args[4].matches("[0-9a-f]{7,40}") && args[5].equals("--write");
         if (args.length != 1 && !write) {
-            out.println(USAGE);
-            return 2;
+            return usage(out);
         }
         try {
+            Path file = write ? Path.of(args[6]) : null;
+            if (write && Files.exists(file)) {
+                out.println("scoreboard: " + args[6].replace('\\', '/') + " exists already and is not overwritten");
+                return 1;
+            }
             List<Check> checks = CheckCatalogue.all(Path.of(""));
             List<Scoreboard.ScoreRow> rows = Scoreboard.run(checks, PlantedCatalogue.all(Path.of("")));
             String text = Scoreboard.text(write ? args[2] : "not recorded", write ? args[4] : "not given",
                     checks.size(), rows);
             out.print(text);
             if (write) {
-                Files.writeString(Path.of(args[6]), text, StandardCharsets.UTF_8);
+                Files.writeString(file, text, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
                 out.println("Written to " + args[6].replace('\\', '/'));
             }
             return 0;
+        } catch (InvalidPathException e) {
+            return usage(out);
         } catch (IOException | RuntimeException e) {
             out.println("scoreboard: " + String.valueOf(e.getMessage()).replace('\\', '/'));
             return 1;

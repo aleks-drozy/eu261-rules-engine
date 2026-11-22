@@ -1,6 +1,6 @@
 package rights.rules;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import rights.model.Care;
 import rights.model.EventType;
@@ -111,10 +111,6 @@ public final class TableSchemas {
     }
 
     private static List<String> names(Enum<?>[] values) {
-        List<String> names = new ArrayList<>();
-        for (Enum<?> value : values) {
-            names.add(value.name());
-        }
-        return names;
+        return Arrays.stream(values).map(Enum::name).toList();
     }
 }

@@ -1,6 +1,7 @@
 package rights.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
@@ -64,6 +65,11 @@ class StandardBucketerTest {
         OffsetDateTime evening = OffsetDateTime.parse("2025-05-13T21:00+01:00");
         assertEquals("N", delay(evening, 179, 0).get("overnight"));
         assertEquals("Y", delay(evening, 180, 0).get("overnight"));
+        // Review findings of 2026-11-22. A new departure written in UTC is read at the scheduled offset (I7).
+        assertEquals("Y", leaving("2025-05-13T21:00+01:00", "2025-05-13T23:45Z").get("overnight"));
+        assertEquals("N", leaving("2025-06-10T19:00-04:00", "2025-06-11T03:30Z").get("overnight"));
+        // A gap with seconds in it is refused, not cut to whole minutes, which would let 2h00m30s pass as 2h00.
+        assertThrows(IllegalArgumentException.class, () -> leaving("2025-05-13T10:00Z", "2025-05-13T12:00:30Z"));
     }
 
     @Test
@@ -106,6 +112,12 @@ class StandardBucketerTest {
         CaseFacts f = new CaseFacts("T", EventType.DELAY, from, to, true, DEP, DEP, ARR, ARR, null, null, null,
                 false, null);
         return bucketer.buckets(f, t, km, airports).get("band");
+    }
+
+    /** A delay that leaves at the given time, which may be written at any offset, and arrives on time. */
+    private Map<String, String> leaving(String scheduled, String actual) {
+        return bucketer.buckets(new CaseFacts("T", EventType.DELAY, "DUB", "MAD", true, OffsetDateTime.parse(scheduled),
+                OffsetDateTime.parse(actual), ARR, ARR, null, null, null, false, null), t, shortKm, airports);
     }
 
     private Map<String, String> delay(OffsetDateTime scheduled, int departureLate, int arrivalLate) {

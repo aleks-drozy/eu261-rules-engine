@@ -31,12 +31,7 @@ public final class TableAudit {
         List<Map<String, String>> gaps = new ArrayList<>();
         List<Overlap> overlaps = new ArrayList<>();
         for (Map<String, String> combination : combinations) {
-            List<Row> matching = new ArrayList<>();
-            for (Row row : table.rows()) {
-                if (row.matches(combination)) {
-                    matching.add(row);
-                }
-            }
+            List<Row> matching = table.rows().stream().filter(row -> row.matches(combination)).toList();
             if (matching.isEmpty()) {
                 gaps.add(combination);
             }

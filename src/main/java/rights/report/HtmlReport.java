@@ -13,6 +13,7 @@ import rights.engine.EngineFactory;
 import rights.io.CaseFile;
 import rights.io.Csv;
 import rights.io.DataPaths;
+import rights.rules.RulePack;
 
 /**
  * The report page: one static UTF-8 file with no scripts. It holds the status statement, the rule pack files
@@ -20,10 +21,6 @@ import rights.io.DataPaths;
  * checkpoint (DECISIONS.md G2).
  */
 public final class HtmlReport {
-
-    /** The files of the rule pack, in the order the page shows them. */
-    static final List<String> PACK_FILES =
-            List.of("thresholds.csv", "scope.csv", "compensation.csv", "care.csv", "refund.csv");
 
     private HtmlReport() {
     }
@@ -37,7 +34,7 @@ public final class HtmlReport {
         try {
             paragraph(html, Files.readAllLines(Path.of(DataPaths.RULE_PACK_NOTES), StandardCharsets.UTF_8).get(0));
             paragraph(html, "Not legal advice. Not a claims tool.");
-            for (String file : PACK_FILES) {
+            for (String file : RulePack.FILES) {
                 html.append("<h2>").append(DataPaths.RULE_PACK).append('/').append(file).append("</h2>\n");
                 List<Map<String, String>> rows = Csv.read(Path.of(DataPaths.RULE_PACK, file));
                 List<List<String>> cells = rows.stream().map(row -> List.copyOf(row.values())).toList();

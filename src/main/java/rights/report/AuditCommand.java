@@ -4,6 +4,7 @@ import java.io.PrintStream;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 import rights.rules.DecisionTable;
 import rights.rules.RulePack;
 import rights.rules.TableAudit;
@@ -59,13 +60,7 @@ public final class AuditCommand {
 
     /** A combination as column=value pairs in column order, for example event=DELAY, band=SHORT. */
     private static String shown(Map<String, String> combination) {
-        StringBuilder text = new StringBuilder();
-        for (Map.Entry<String, String> cell : combination.entrySet()) {
-            if (text.length() > 0) {
-                text.append(", ");
-            }
-            text.append(cell.getKey()).append('=').append(cell.getValue());
-        }
-        return text.toString();
+        return combination.entrySet().stream().map(cell -> cell.getKey() + "=" + cell.getValue())
+                .collect(Collectors.joining(", "));
     }
 }

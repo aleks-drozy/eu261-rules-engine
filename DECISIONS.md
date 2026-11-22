@@ -360,6 +360,13 @@ are added. Words in quotation marks are the exact words of the source.
 - Choice: `overnight` is Y when the local calendar date of the new departure, at the departure airport's
   offset, is later than the local date of the scheduled departure. For a delay the new departure is the actual
   departure. For a cancellation it is the re-routing departure.
+- Changed at the review of 2026-11-22: the new departure is read at the UTC offset of the scheduled departure,
+  not at the offset it is written with, so the same instant written in UTC gives the same answer. Before, the
+  check TM-02 wrote an actual departure in UTC, and the same instant written two ways gave two care answers.
+  The engine has no time zone data, so this takes the scheduled departure's offset as the airport's local
+  offset. Known limit: when the clocks change between the scheduled and the new departure, a new departure
+  within an hour of midnight can be put on the wrong date. docs/CASE_FORMAT.md already keeps case flights off
+  clock-change days.
 - Source: Art 6(1)(ii), "at least the day after the time of departure previously announced", and Art 5(1)(b),
   "at least the day after the departure as it was planned". Art 9(1)(b) ties the hotel to a stay that "becomes
   necessary". The engine does not judge necessity and uses the date test only.
@@ -435,13 +442,11 @@ are added. Words in quotation marks are the exact words of the source.
 - No other difference was found between the spec's default reading (section 5) and the text. No row or
   threshold written by the earlier start of this module was changed by this check.
 
-### W1. The what-if value is not a care figure of the amending regulation (read 2026-11-22)
+### W1. The what-if value 90 (read 2026-11-22)
 
-For M7 (spec section 7). The provisions on care in Regulation (EU) 2026/2202 were read on its CELEX page on
-2026-11-22, and the whole page was searched for "90", "ninety", "minute" and "one and a half". No care
-provision uses 90 minutes. The figure 90 appears on the page only inside the number of another act. M7 keeps
-the value 90 and the folder name `rules/hypothetical-care-90min`. By rule, nothing else about the content of
-that regulation is written in this repo.
+The check of spec section 7 on the value 90 was run on 2026-11-22. The what-if pack was then cut at G2, so the
+value is not used. (Shortened at the review of 2026-11-22: the earlier text described the content of the
+amending regulation, which plan rule 13 does not allow.)
 
 ## Module log
 
@@ -1576,3 +1581,162 @@ wrote the planted bugs.
   The file was restored with `git checkout`. `git show round1:evidence/round1.txt | sha256sum` gives the same
   value as before the commit. On this machine `core.autocrlf` is true, so the restored working copy has CRLF
   line ends; git stores LF.
+
+## Review findings 2026-11-22
+
+Three review passes (code and security, honesty, adversarial) reported 29 findings on the repo at `bd6357c`. They
+were fixed by the senior engineer step of the build, in one commit after this log. Each finding is listed below
+with what was done. R1 to R12 are code and security, R13 to R25 honesty, R26 to R29 adversarial. "Fixed" means
+changed and, for a behaviour bug, a regression test added that fails on the old code.
+
+### The line cap, and where the lines came from
+
+The repo stood at 3999 Java lines, one under the cap of 4,000. The cap is not raised (G3). The fixes and their
+tests needed far more lines than that, so lines were freed first, in this order, without dropping any
+assertion that can fail:
+
+- Code made shorter with the same behaviour: `EngineFactory.forPack` inlined (R7), `LineCounter.Totals.perFile`
+  dropped (R7) and `javaFiles` written as one stream, `RulePack.FILES` shared by the loader, the report page and
+  the audit test (R8), `AuditCommand.shown`, `TableSchemas.names`, `Csv.rows` and the row filter of
+  `TableAudit.audit` written shorter, and `Main.run` rewritten as a switch (R9).
+- Test classes folded together, every test kept: `MainAuditTest` and `MainCasesTest` into `MainUsageTest` (four
+  bad-usage calls of `MainCasesTest` joined the bad-usage list there, which now also checks the usage line for
+  each), and `CaseFileTest` into `CsvTest` (its timestamp guard of G3 kept as
+  `aCaseTimestampWithoutAnOffsetOrWithABadDateIsRefused`).
+- One test removed: `MainUsageTest.countsAndSamplePrintTheirBlocksAndExitZero`. It compared the output of
+  `counts` and `sample` with `Counts.block()` and `SampleOutput.block()`, the very methods those commands print
+  (R10). Its exit code half moved to `AsciiOutputTest`, which now asserts exit 0 for demo, sample, counts and
+  scoreboard. `ReadmeDriftTest` still compares both blocks with the README.
+- After every fix and test, `java src/main/java/rights/Main.java counts` printed 3999 Java lines in 84 files (cap
+  4000), longest line 120, largest class 158 lines (`RulePack.java`). In Git Bash, `./mvnw -B verify`: 237
+  tests, 0 failures, 0 errors, 1 skipped, BUILD SUCCESS.
+- Round 1 is unchanged by the fixes. The `scoreboard` command, run after them, printed the same totals line and
+  the same 22 bug lines, killing checks included, as `evidence/round1.txt` (compared with `diff`, line ends
+  ignored). `git diff --quiet checks-frozen -- src/main/java/rights/checks cases` exits 0: no check changed.
+
+### Code and security
+
+- R1 (major), `scoreboard --write` overwrote any file, wrote `--round` and `--frozen-at` unchecked, and
+  `PlantedSection` read the totals from a fixed line. Fixed. The round must be a number with at most one
+  lowercase letter after it and the hash 7 to 40 lowercase hex digits, or the call is bad usage (exit 2). A file
+  that exists already is refused before anything runs (exit 1, saying so), and the write itself uses
+  `CREATE_NEW`. `PlantedSection` takes the first line that starts with `planted ` and shows `unreadable` when
+  there is none. Tests: the bad-usage list of `MainUsageTest` (a round holding a newline and a forged bug line,
+  a hash that is not hex), `MainUsageTest.theScoreboardRefusesAnEvidenceFileThatExistsBeforeItRunsAnything`, and
+  `HtmlReportTest.aRoundFileWithNoTotalsLineIsShownAsUnreadable`. Probe after the fix:
+  `scoreboard --round 1 --frozen-at a0c99d3 --write evidence/round1.txt` printed that the file exists, exit 1,
+  and `git status` showed the file unchanged.
+- R2 (major), durations cut to whole minutes, so a time a few seconds over an "at most" limit counted as inside
+  it. Fixed. `StandardBucketer.minutes` refuses a gap that is not a whole number of minutes with an
+  `IllegalArgumentException` naming both times, and `CsvRow.timestamp` refuses a time with seconds, as
+  `docs/CASE_FORMAT.md` says. Tests: `StandardBucketerTest` (a gap of 2h00m30s is refused) and `CsvTest` (a case
+  row with seconds is refused). The planted classes C01 and C03 call the normal bucketer, so they get the same
+  guard; no check uses seconds.
+- R3 (minor), a register reason hid an ERROR. Fixed: ERROR is tested before the reason, so the order is CAUGHT,
+  DID_NOT_RUN, then EQUIVALENT or SURVIVED, as spec section 6 reads. Test:
+  `CheckRunnerTest.aPlantedBugWithARegisterReasonAndAnErrorDidNotRun`. C04 had no ERROR, so round 1 is unchanged.
+- R4 (minor), one bad bug stops the whole scoreboard. Partly fixed. A register id with no prediction now stops
+  with the message `no prediction for bug <id>` (`Objects.requireNonNull`, so a NullPointerException with that
+  message, not the IllegalStateException the finding named; one line instead of three). Declined, for the line
+  cap: catching a bug that cannot be built and scoring it DID_NOT_RUN. Such a bug stops the run loudly with its
+  message and exit 1, which is found when the register is written. Declined: catching StackOverflowError in
+  `CheckRunner`, because `rights.checks` stays frozen until round 2.
+- R5 (minor), NaN and Infinity were read as numbers, so a NaN latitude passed the range check and a NaN
+  distance gave band LONG. Fixed in `CsvRow.decimal`, which now refuses a value that is not finite. That covers
+  the airport file and `distance_km_override`. Test: `CsvTest` (a case row with a NaN override is refused). No
+  separate airport test was added for the line cap; the airport loader reads its coordinates through the same
+  method.
+- R6 (minor), a path the system cannot hold crashed `audit --pack` with a stack trace, and `scoreboard --write`
+  exited 1. Fixed: `InvalidPathException` is bad usage in both, exit 2 with the usage line. Test: the bad-usage
+  list of `MainUsageTest`, with a NUL character in the path, which no system accepts. Probe:
+  `audit --pack 'a<b'` printed the usage line, exit 2.
+- R7 (minor), dead code. `EngineFactory.forPack` is inlined into `standard` and `LineCounter.Totals.perFile` is
+  gone. `PlantedBug.kind`, `description` and `authoring` stay, because spec section 6 names them. The rule of
+  spec section 8 that same-folder rows are scored apart is not implemented: every row of `planted/REGISTER.csv`
+  is `separate-copy`, so there is nothing to score apart. Printing `authoring` in each bug line was declined: it
+  would change the line format of the evidence files after round 1.
+- R8 (minor), the same logic written twice. The five pack file names are now `RulePack.FILES`, built from
+  `Thresholds.FILE` and the table schemas, and used by the loader, `HtmlReport`, `HtmlReportTest` and
+  `MainUsageTest`. Declined until the checks next change (round 2): `Flights.compare` and `Flights.answer`
+  restate `CaseRow.matches` and `CasesCommand.answer`, but they are in the frozen `rights.checks`.
+  `CasesCommand.answer` is already the one formatter outside that package.
+- R9 (minor), code too dense to walk through. `Main.run` is a switch with one argument check per case, with
+  `check` and `usage` as small helpers. `PlantedSection.lines` uses a plain if. `StandardBucketer` names every
+  column and value as `TableSchemas.X` instead of a static wildcard import. The two new conditions that mix
+  `||` and `&&` have brackets.
+- R10 (minor), checks and tests that cannot fail. PR-07 and PR-08 are kept, because the spec names them, and
+  the README says no planted bug can fail them (the cheat sheet is not written yet; its team should say the
+  same). `AsciiOutputTest` asserts exit 0. The tautological test of `MainUsageTest` is removed (see above). The
+  README says C04 is equivalent by construction against the shipped pack.
+- R11 (minor), `ConsoleReport.demo` prints the engine it is given while the page shows the shipped engine. A doc
+  comment on `demo` now says so. The page was not changed.
+- R12 (minor), an early arrival printed as `arrival +-1h-30`. Fixed: the sign and the size are written apart.
+  `SampleOutput.keyFact` is now package-private so it can be tested. Test:
+  `HtmlReportTest.anEarlyArrivalIsShownWithOneMinusSign`. No shipped case arrives early, so the sample block did
+  not change.
+
+### Honesty
+
+- R13 (major), the README made the case pack look more separate than it was. The Limits bullet is replaced by
+  the reviewer's wording: the cases were written before any rule file or engine code existed, by an agent that
+  had first read the build spec, and the engine was written from the same spec.
+- R14 (major), the planted-bug separation was in plan tense and left out the leak of P1. Rewritten in the past
+  tense with the spec's wording and the caveat that the copy held `DECISIONS.md` and the README, and that the
+  author read part of `DECISIONS.md`.
+- R15 (major), the README did not say the `checks-frozen` tag was moved. Added, with both hashes. Checked here:
+  `git diff --stat 9e420a7 a0c99d3 -- src/main/java/rights/checks cases` printed one file,
+  `cases/CASES_NOTES.md`, 7 insertions.
+- R16 (major), "The Java code holds no limit and no amount" was false for `rights.checks`. Changed to the engine
+  and rules code, with the checks holding their expected values (M6.2). Checked here: a grep of the `engine`,
+  `rules`, `model` and `io` packages for the rule figures found only article numbers in comments and the
+  coordinate range in `AirportTable`. The new order rule in `Thresholds` names thresholds and holds no value.
+- R17 (major), every commit carries Alex's git name and email. Not changed here: rewriting history would change
+  every hash, including the `checks-frozen` hash written in `evidence/round1.txt`, and break the tag order. The
+  README Role section now says commits are recorded under the machine owner's git identity and that the
+  Co-Authored-By line names the AI model. The commit for these fixes uses the same repo settings; no git config
+  was changed. For the morning report: Alex decides before any push. For projects 2 and 3 the orchestrator can
+  set a repo-local agent identity before the first commit.
+- R18 (minor), "Each prediction held" with no qualifier. Replaced: the predictions were written by the checks
+  owner after reading the frozen checks and the bug descriptions, so they test that reading. "All 22 held" was
+  checked here by a short script over `evidence/round1.txt`: 22 of 22.
+- R19 (minor), "Every check compares in scope, amount, care and refund" was wrong for the table checks. Fixed.
+- R20 (minor), the README did not say tests were removed to stay under the cap. A Limits line now names them
+  and points to G2 and P5, and to this entry for the review merges.
+- R21 (minor), "Measured times: not run yet" was inaccurate. Changed to say `evidence/timings.txt` is not
+  written yet and the timed runs of the CI rehearsal are still to do. No figure added.
+- R22 (minor), I5 was not in the Limits. Added: airports in Norway, Iceland and Switzerland are treated like EU
+  airports on general knowledge, and four worked cases depend on it (`cases/CASES_NOTES.md`, answer 5).
+- R23 (minor), W1 described the content of the amending regulation. W1 and its heading are cut down to the
+  status of the check.
+- R24 (minor), `PACK.md` said the tables never use raw numbers, but `compensation.csv` holds the amounts.
+  Reworded as the finding gave, without "never".
+- R25 (minor), `CHEAT_SHEET.md` does not exist, so criteria 19, 23 and 24 cannot pass. Not done in this step: it
+  belongs to the cheat-sheet team, written last from the finished code. Open.
+
+### Adversarial
+
+- R26 (major), the overnight flag read the date at whatever offset the new departure was written with, so the
+  same instant gave two care answers. Fixed in `StandardBucketer.laterLocalDate`: the new departure is read at
+  the offset of the scheduled departure. I7 is updated with the known limit (a clock change between the two
+  departures, within an hour of midnight), and the README Limits say the same. Test: `StandardBucketerTest`,
+  with the two breaks of the finding in the same shape (a new departure written in UTC east of UTC gives Y, and
+  west of UTC gives N). Declined: refusing in `CaseFile` an actual or re-routing time whose offset differs from
+  the scheduled one by more than 60 minutes. With the engine fix the answer no longer depends on that offset,
+  and a check between two times of one row cannot show that the scheduled time itself is at the airport's
+  offset; it would cost about 6 lines the cap does not have. Declined: the two TIME checks and the seeded
+  offset property, because `rights.checks` is frozen and round 2 is cut (G2 cut 4). They are the first items for
+  a round 2.
+- R27 (major), the same truncation as R2, with two breaks at the re-routing window and the reduction line. Fixed
+  by R2. A row with seconds is now refused at load, and the engine refuses such a gap. Declined: boundary checks
+  at the limit plus 30 seconds, for the same reason as the checks of R26.
+- R28 (major), nothing kept the thresholds in order, so changing one care line broke another band while the
+  audit passed. Fixed in `Thresholds.fromRows`: five pairs are checked (band SHORT below MEDIUM, the two
+  compensation delay lines, the three care lines as two pairs, the two notice lines), each first value not
+  above the second, with a message that names both and their values. Equal is allowed so that planted data bug
+  D03 still loads. D01 to D08 all load: `ScoreboardTest` passes for all 22 bugs. Test:
+  `ThresholdsTest.aLimitAboveTheNextStepOfItsScaleIsRefused`. Probe: a copy of the pack with
+  `care_delay_short_min` set to 200 made `audit --pack` print the refusal, exit 1.
+- R29 (minor), values that break `docs/CASE_FORMAT.md` still got an answer. Fixed in `CaseFile.checkShape`: a
+  `distance_km_override` of 0 or less, the same airport at both ends, and an arrival not later than its
+  departure (scheduled, actual and re-routing) are refused, and NaN is refused by R5. Tests: four rows in
+  `CsvTest`, beside the NaN row. All 70 shipped cases still load.

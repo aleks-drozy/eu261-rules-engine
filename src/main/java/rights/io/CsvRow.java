@@ -36,9 +36,14 @@ public record CsvRow(String file, int line, Map<String, String> cells) {
         }
     }
 
+    /** A finite number. NaN is refused because every comparison with it is false, so it would pass a range check. */
     public double decimal(String column) {
         try {
-            return Double.parseDouble(text(column));
+            double value = Double.parseDouble(text(column));
+            if (!Double.isFinite(value)) {
+                throw bad(column, "a finite number");
+            }
+            return value;
         } catch (NumberFormatException e) {
             throw bad(column, "a number");
         }
@@ -52,10 +57,14 @@ public record CsvRow(String file, int line, Map<String, String> cells) {
         return value.equals("Y");
     }
 
-    /** A time with its UTC offset, for example 2026-03-14T09:30+01:00. */
+    /** A time with its UTC offset, for example 2026-03-14T09:30+01:00. Seconds are refused (docs/CASE_FORMAT.md). */
     public OffsetDateTime timestamp(String column) {
         try {
-            return OffsetDateTime.parse(text(column));
+            OffsetDateTime time = OffsetDateTime.parse(text(column));
+            if (time.getSecond() != 0 || time.getNano() != 0) {
+                throw bad(column, "a time in whole minutes, with no seconds");
+            }
+            return time;
         } catch (DateTimeParseException e) {
             throw bad(column, "a time with an offset such as 2026-03-14T09:30+01:00");
         }

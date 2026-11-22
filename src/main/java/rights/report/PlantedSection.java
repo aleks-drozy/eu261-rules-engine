@@ -22,13 +22,17 @@ public final class PlantedSection {
     private PlantedSection() {
     }
 
+    /** The totals line of a round is the first line that starts with "planted ". A file without one is unreadable. */
     public static List<String> lines(Path repoRoot) {
         List<String> lines = new ArrayList<>();
         List<String> latest = List.of();
         for (int i = 0; i < ROUNDS.size(); i++) {
             Path file = repoRoot.resolve(ROUNDS.get(i));
-            latest = Files.isRegularFile(file) ? read(file) : latest;
-            String totals = Files.isRegularFile(file) ? latest.get(3) : "not run";
+            String totals = "not run";
+            if (Files.isRegularFile(file)) {
+                latest = read(file);
+                totals = latest.stream().filter(line -> line.startsWith("planted ")).findFirst().orElse("unreadable");
+            }
             lines.add("Planted bugs: round " + (i + 1) + " (" + ROUNDS.get(i) + "): " + totals);
         }
         latest.stream().filter(line -> line.matches("[DC]\\d\\d \\| .*")).forEach(lines::add);

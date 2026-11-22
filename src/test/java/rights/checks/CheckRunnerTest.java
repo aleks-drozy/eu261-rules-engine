@@ -12,6 +12,8 @@ import rights.engine.GreatCircle;
 import rights.engine.StandardBucketer;
 import rights.io.AirportTable;
 import rights.io.DataPaths;
+import rights.planted.PlantedCatalogue.PlantedBug;
+import rights.planted.Scoreboard;
 import rights.rules.ExactlyOneEvaluator;
 import rights.rules.RulePack;
 import rights.rules.TableEvaluator;
@@ -70,6 +72,14 @@ class CheckRunnerTest {
         assertEquals(Status.FAIL, table.status());
         assertTrue(table.message().contains("rows RF1 and RF2 both match"), table.message());
         assertEquals(Status.PASS, CheckRunner.run(check("TB-refund"), engineOver(wrongAmount)).status());
+    }
+
+    /** Review finding of 2026-11-22: when a bug is scored, a register reason no longer hides an ERROR. */
+    @Test
+    void aPlantedBugWithARegisterReasonAndAnErrorDidNotRun() {
+        Check error = new Check("X-4", Technique.TIME, "general/test", e -> new CheckResult(Status.ERROR, "made up"));
+        PlantedBug bug = new PlantedBug("X1", "code", "", "", root -> engineOver(pack), "a made-up reason", "-");
+        assertEquals("DID_NOT_RUN", Scoreboard.run(List.of(error), List.of(bug)).get(0).status());
     }
 
     private Engine engineOver(RulePack other) {

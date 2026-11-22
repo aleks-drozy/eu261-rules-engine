@@ -61,10 +61,9 @@ public final class Csv {
     /** The same rows as read, each wrapped with its file and line number for error messages. */
     public static List<CsvRow> rows(Path file) {
         List<CsvRow> rows = new ArrayList<>();
-        int line = 2;
         for (Map<String, String> cells : read(file)) {
-            rows.add(new CsvRow(shown(file), line, cells));
-            line++;
+            // The header is line 1, so the first data row is line 2.
+            rows.add(new CsvRow(shown(file), rows.size() + 2, cells));
         }
         return rows;
     }

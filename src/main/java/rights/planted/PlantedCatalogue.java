@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import rights.engine.Bucketer;
@@ -42,8 +43,9 @@ public final class PlantedCatalogue {
         for (Map<String, String> row : Csv.read(repoRoot.resolve(DataPaths.PLANTED_REGISTER))) {
             String id = row.get("id");
             Function<Path, Engine> build = cells.containsKey(id) ? root -> dataBug(root, cells.get(id)) : codeBug(id);
+            Map<String, String> prediction = Objects.requireNonNull(predictions.get(id), "no prediction for bug " + id);
             bugs.add(new PlantedBug(id, row.get("kind"), row.get("description"), row.get("authoring"), build,
-                    row.get("equivalent_reason"), predictions.get(id).get("predicted")));
+                    row.get("equivalent_reason"), prediction.get("predicted")));
         }
         return List.copyOf(bugs);
     }

@@ -54,12 +54,13 @@ public final class SampleOutput {
         return rows;
     }
 
-    /** The arrival delay of a delayed flight, or the notice of a cancelled one, in a few characters. */
-    private static String keyFact(CaseFacts f) {
+    /** The arrival delay of a delayed flight (minus when it landed early), or the notice of a cancelled one. */
+    static String keyFact(CaseFacts f) {
         String fact = "notice " + f.noticeDays() + " days";
         if (f.event() == EventType.DELAY) {
-            long minutes = Duration.between(f.schedArr(), f.actualArr()).toMinutes();
-            fact = String.format(Locale.ROOT, "arrival +%dh%02d", minutes / 60, minutes % 60);
+            long late = Duration.between(f.schedArr(), f.actualArr()).toMinutes();
+            long size = Math.abs(late);
+            fact = String.format(Locale.ROOT, "arrival %s%dh%02d", late < 0 ? "-" : "+", size / 60, size % 60);
         }
         return f.extraordinary() ? fact + ", extraordinary" : fact;
     }

@@ -12,14 +12,9 @@ public final class EngineFactory {
     private EngineFactory() {
     }
 
-    /** The normal engine over the shipped rule pack and airport file. */
+    /** The normal engine over the shipped rule pack and airport file, read from the repo root. */
     public static Engine standard(Path repoRoot) {
-        return forPack(repoRoot, Path.of(DataPaths.RULE_PACK));
-    }
-
-    /** The normal engine over another rule pack folder. A relative folder is read from the repo root. */
-    public static Engine forPack(Path repoRoot, Path packDir) {
-        RulePack pack = RulePack.load(repoRoot.resolve(packDir));
+        RulePack pack = RulePack.load(repoRoot.resolve(DataPaths.RULE_PACK));
         AirportTable airports = AirportTable.load(repoRoot.resolve(DataPaths.AIRPORTS));
         return new Engine(pack, airports, new GreatCircle(), new StandardBucketer(), new ExactlyOneEvaluator());
     }

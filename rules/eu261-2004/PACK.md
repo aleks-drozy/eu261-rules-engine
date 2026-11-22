@@ -16,8 +16,8 @@ reader can change a threshold or a row here without touching the Java code.
 | `refund.csv` | Refund, or the choice of refund or re-routing. |
 
 Every table row has an article or a ruling paragraph in its `article` cell, and every threshold has one in its
-`source` cell. The tables refer to named buckets such as `LT_3H`, never to raw numbers: the numbers live in
-`thresholds.csv` only. `java src/main/java/rights/Main.java audit` checks that each table covers every
+`source` cell. The table conditions use named buckets such as `LT_3H`, not raw numbers. Every limit is in
+`thresholds.csv`, and the amounts are in `compensation.csv`. `java src/main/java/rights/Main.java audit` checks that each table covers every
 combination of its conditions with exactly one row.
 
 ## Sources

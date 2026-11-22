@@ -40,6 +40,9 @@ Draft, for Alex to confirm before any push:
 
 The scoreboard is the `scoreboard` command. Its first round is recorded in `evidence/round1.txt`.
 
+Commits are recorded under the machine owner's git identity. The Co-Authored-By line on each names the AI model
+that wrote it.
+
 ## How to run
 
 Demo, from the repo root, with no Maven and no network:
@@ -60,7 +63,7 @@ Full test run:
 ./mvnw -B verify       (Linux, macOS, Git Bash)
 ```
 
-Measured times: not run yet. They will come from `evidence/timings.txt` once the timed runs are made.
+Measured times: not yet written to `evidence/timings.txt`. The timed runs of the CI rehearsal are still to do.
 
 Demo needs JDK 22 or newer. The build compiles at release level 21. Both were run on JDK 26 only. On an older
 JDK the demo script stops with a message that names another way to run the demo, and that message has not been
@@ -86,9 +89,9 @@ block and the command output differ.
 
 <!-- numbers:start -->
 ```text
-Java lines (non-blank, non-comment, src/main plus src/test): 3999 in 87 files (cap 4000)
+Java lines (non-blank, non-comment, src/main plus src/test): 3999 in 84 files (cap 4000)
 Longest line: 120 characters at src/main/java/rights/checks/PropertyChecks.java:43 (limit 120)
-Largest class: 160 lines in src/main/java/rights/rules/RulePack.java (limit 200)
+Largest class: 158 lines in src/main/java/rights/rules/RulePack.java (limit 200)
 Checks in the catalogue: 123 (worked case 70, boundary 34, property 8, table 4, time 7)
 Worked cases: 70
 Planted bugs registered: 22
@@ -99,12 +102,15 @@ Planted bugs registered: 22
 
 **Rule pack.** `rules/eu261-2004/` holds `thresholds.csv`, every limit in minutes, days or km with its
 comparison and its source, and four decision tables: scope, compensation, care and refund. Every row names its
-article or ruling paragraph. The Java code holds no limit and no amount.
+article or ruling paragraph. The engine and rules code hold no limit and no amount. The checks in
+`rights.checks` hold the values they expect (`DECISIONS.md` M6.2). A pack whose limits are out of order, such
+as a care line for short flights above the one for medium flights, is refused when it is loaded.
 
 **Buckets.** `StandardBucketer` turns the facts of one flight into named buckets, such as the distance band, or
 `LT_3H` for an arrival delay under the three hour line. Delays are measured between instants, so two times
-written with different UTC offsets compare as they should. The distance is the great circle between the two
-airports.
+written with different UTC offsets compare as they should. Times are in whole minutes, and a time with seconds
+is refused rather than cut to the minute. The overnight bucket reads the new departure at the UTC offset of the
+scheduled departure. The distance is the great circle between the two airports.
 
 **Exactly one row.** `ExactlyOneEvaluator` looks up each table with those buckets. No matching row throws
 `RuleGapException` and more than one throws `RuleOverlapException`, so a hole or a clash in a table stops the
@@ -124,10 +130,16 @@ one test per check. They are the worked cases, boundary values, seeded property 
 time checks (delays across different UTC offsets and clock changes). The numbers block gives the count for each
 technique.
 
-The checks were frozen at the git tag `checks-frozen`. The plan from there: planted bugs written after the
-freeze by a separate agent that works in a copy of the repo without the checks, the tests and the cases, and is
-instructed not to read them; a prediction for each bug, committed before the run; round 1 run against the
-frozen checks and committed unchanged. Tags are local and can be moved, so they show tag order and nothing more.
+The checks were frozen at the git tag `checks-frozen`. The tag was moved once, with `git tag -f`, from `9e420a7`
+to `a0c99d3`, before any planted file existed. Between the two, `src/main/java/rights/checks` did not change and
+`cases/` gained one paragraph of notes (`DECISIONS.md` G3).
+
+The planted bugs were written after the checks were frozen (tag order), by a separate agent that worked in a copy
+of the repo without the checks, the tests and the cases, and was instructed not to read them. That copy still
+held `DECISIONS.md` and this README, which name some check ids and give the count per technique, and the agent
+read part of `DECISIONS.md` (P1). A prediction for each bug was committed before the run, and round 1 was run
+against the frozen checks and committed unchanged. Tags are local and can be moved, so they show tag order and
+nothing more.
 
 The planted bugs are listed in `planted/REGISTER.csv`: rows of the rule pack changed one cell at a time, and
 four wrong classes in `rights.planted`. A prediction for each bug is in `planted/PREDICTIONS.csv`, committed
@@ -138,22 +150,30 @@ before the scoreboard was first run. Round 1 ran every check against every bug e
 planted 22, caught 19, survived 2, did not run 0, equivalent 1
 ```
 
-Each prediction held: the predicted check is among the checks that caught the bug, or the bug was predicted not
-to be caught and was not. Round 2 (new checks for the survivors, then a second run) was cut at the size
-checkpoint and is not done in this build (`DECISIONS.md` G2 and P5). The demo prints the round 1 lines, and
-`ScoreboardTest` fails if the scoreboard stops giving the statuses in the evidence file.
+The predictions were written by the checks owner after reading the frozen checks and the bug descriptions, so
+they test that reading, not the checks. All 22 held (`DECISIONS.md` P6). Round 2 (new checks for the survivors,
+then a second run) was cut at the size checkpoint and is not done in this build (`DECISIONS.md` G2 and P5). The
+demo prints the round 1 lines, and `ScoreboardTest` fails if the scoreboard stops giving the statuses in the
+evidence file.
 
 Bugs these checks cannot catch, from round 1:
 
-- D18, survived: the short band delay row cites the middle band article. Every check compares in scope,
-  amount, care and refund, and none compares the article in the explain trail. `ExplainTest` pins the explain
-  text of one worked case for the shipped pack, but it is a JUnit test outside the catalogue, so the scoreboard
-  does not run it against a bug.
+- D18, survived: the short band delay row cites the middle band article. Every worked case, boundary, property
+  and time check compares in scope, amount, care and refund. The table checks compare gaps and overlaps. None
+  compares the article in the explain trail. `ExplainTest` pins the explain text of one worked case for the
+  shipped pack, but it is a JUnit test outside the catalogue, so the scoreboard does not run it against a bug.
 - C02, survived: a slip in the distance formula uses the cosine of one latitude twice. The boundary checks
   inject their distances, and no worked case changes its answer under the slip. `GreatCircleTest` checks the
   shipped formula only.
 - C04, equivalent: an evaluator that takes the first matching row. With the shipped pack every combination
-  matches exactly one row, so no answer can change. It is the table checks that keep it that way.
+  matches exactly one row, so no answer can change. It is the table checks that keep it that way. No check runs
+  that evaluator on a pack with an overlap, so C04 is equivalent by construction against the shipped pack, and
+  its status comes from the reason in the register.
+
+Two property checks cannot be failed by any planted bug. PR-07 (same input, same output) asks the engine twice
+about one flight, and no engine part, planted ones included, keeps any state. PR-08 adds an airport that no
+drawn flight uses, so only an engine that reads the whole airport table could fail it. They are kept because
+the spec names them.
 
 The bugs are hand-planted. This is not mutation testing. A mutation tool such as PIT is a natural next step.
 
@@ -169,9 +189,12 @@ Next step: a second rule pack for Regulation (EU) 2026/2202, so the two can be c
 - No denied boarding yet: `DeniedBoardingStubTest` is a skipped stub, left to be written by hand. No downgrades.
 - Extraordinary circumstances is a human input. The engine does not decide it.
 - The worked cases and their expected outcomes were written by an AI agent from the regulation text and the two
-  rulings, in a folder without the engine and the rule files. That agent had read the build spec first. AI
-  agents wrote the engine on the same day from the same public text, so a match shows agreement between two
-  AI-written things. It is not a lawyer's check.
+  rulings, before any rule file or engine code existed. That agent had first read the build spec, which holds
+  the project's default reading of every limit, amount and table rule, and the engine was written from the same
+  spec. A match shows that two AI-written things agree with that reading. It is weakest on the open points in
+  `cases/CASES_NOTES.md` (answers 2, 4, 5 and 7) and is not a lawyer's check.
+- Airports in Norway, Iceland and Switzerland are treated like EU airports. That rests on general knowledge, not
+  on a source read for this build (`DECISIONS.md` I5), and four worked cases depend on it.
 - The property checks are seeded random loops with no shrinking and no generator library.
 - The demo was run on JDK 26 only. No JDK 21 run was made.
 - The great circle test compares the engine's formula with a second formula written in the test. It checks the
@@ -180,6 +203,13 @@ Next step: a second rule pack for Regulation (EU) 2026/2202, so the two can be c
   not built.
 - Two planted bugs survive round 1 and round 2 is not done, so the checks do not compare the article cited in
   the explain trail, and no check tests the distance formula on its own (see "How the tests were tested").
+- To stay under the 4,000 line cap, some unit tests were removed during the build (EngineTest, RealPackTest,
+  three tests of ThresholdsTest and four of CaseFileTest). `DECISIONS.md` G2 and P5 list each one and what is
+  no longer tested. In the review fixes, three test classes were folded into others and one test that compared
+  a command's output with the method the command calls was removed (`DECISIONS.md`, review findings).
+- The engine knows no time zones. The overnight bucket takes the local date at the UTC offset the scheduled
+  departure is written with. When the clocks change between the scheduled and the new departure, a new
+  departure within an hour of midnight can be put on the wrong date.
 
 ## CI
 

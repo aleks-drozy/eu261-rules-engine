@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import rights.io.Csv;
 import rights.io.CsvException;
 import rights.io.CsvRow;
@@ -20,6 +21,10 @@ import rights.rules.TableSchemas.Schema;
  * table cover every combination exactly once: that is what TableAudit is for.
  */
 public final class RulePack {
+
+    /** The five files of every pack: the thresholds, then one file per table in the order the engine asks them. */
+    public static final List<String> FILES = Stream.concat(Stream.of(Thresholds.FILE),
+            TableSchemas.all().stream().map(Schema::file)).toList();
 
     private final String name;
     /** Every cell as read, by file name. Kept so that a patched copy goes through the same checks. */
@@ -38,14 +43,9 @@ public final class RulePack {
 
     /** Reads the five files of the folder. A missing file or a bad row throws RulePackException. */
     public static RulePack load(Path dir) {
-        List<String> files = new ArrayList<>();
-        files.add(Thresholds.FILE);
-        for (Schema schema : TableSchemas.all()) {
-            files.add(schema.file());
-        }
         try {
             Map<String, List<CsvRow>> cells = new LinkedHashMap<>();
-            for (String file : files) {
+            for (String file : FILES) {
                 List<CsvRow> rows = Csv.rows(dir.resolve(file));
                 if (rows.isEmpty()) {
                     throw new CsvException(Csv.shown(dir.resolve(file)), "has a header row but no other row");

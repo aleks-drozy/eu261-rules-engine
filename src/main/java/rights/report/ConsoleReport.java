@@ -22,7 +22,11 @@ public final class ConsoleReport {
     private ConsoleReport() {
     }
 
-    /** Prints the demo and writes the HTML page. Exit 0 when every check passes and every table is clean. */
+    /**
+     * Prints the demo for the engine given and writes the HTML page. Exit 0 when every check passes and every
+     * table is clean. The console shows that engine's answers. The page always shows the shipped engine's
+     * (HtmlReport.write), so with any other engine the two differ.
+     */
     public static int demo(Engine engine, Path page, boolean open, PrintStream out) {
         out.println("EU261 Rules Engine | rule pack " + engine.rulePack().name() + ", " + engine.rulePack().rowCount()
                 + " table rows | not legal advice, not a claims tool");

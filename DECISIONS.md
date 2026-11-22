@@ -1811,3 +1811,40 @@ In the clone:
   `C:\scratch\eu261-devops-clone2`, `C:\scratch\eu261-cold-repo`, `C:\scratch\eu261-devops-cold2` and
   `C:\scratch\eu261-devops-mvnhome`. Kept: `C:\scratch\eu261-devops-logs`, the build and demo logs the figures
   were read from. Scratch folders of earlier steps were not touched.
+
+## Docs log
+
+Step 8 of section (d) of the plan: the README checked against the finished code and the cheat sheet written
+last. Written by the AI agent that ran the step.
+
+### DOC1. README first screen and the cheat sheet (2026-11-22)
+
+- Read first: the plan (sections d and e), the spec (sections 12, 13 and 15), this file in full where it bears on
+  the docs, `docs/BUILD_PLAN.md` by its headings, `cases/CASES_NOTES.md`, the core walk classes and the checks.
+  The working tree was clean at `f7fa84b`, so no half-finished work from an earlier run was found.
+- Run at `f7fa84b` before any change: `./demo.sh`, and `counts`, `sample`, `audit`, `cases`, `scoreboard` and
+  `check --case C001 --explain`, each exit 0. The `sample` output equals the README sample block. In Git Bash,
+  `./mvnw -B verify`: 237 tests, 0 failures, 0 errors, 1 skipped, BUILD SUCCESS.
+- README, kept to the outline of spec section 12. Changes: three short lines on the first screen (the problem,
+  what it shows, the one demo command); the role line put on one line with its words unchanged; `scoreboard`
+  and `audit --pack` added to the command table, as `Main` has them; the demo description names the round 1
+  lines it prints; the sentence of spec section 12 item 9 now reads "These are 22 hand-planted bugs"; a pointer
+  to `CHEAT_SHEET.md`. No other figure was added. The step's brief asked for "what it proves"; the first screen
+  says "What it shows", because spec section 15 does not allow "proves".
+- `CHEAT_SHEET.md`, to the outline of spec section 13, with a glossary, a table of numbers with the command for
+  each, and a list of what the engine does not do, as the step's brief asked. Deviations:
+  - Spec section 13 names a third story about a rule change with the what-if command. That command was cut at
+    G2, so the story cannot be told as written. The third story is how the case pack was written and
+    second-checked, and the restarts of the build, as the step's brief asked. Rule change is covered as an
+    interview question and in drill 2.
+  - The status statement is now in three of the four files criterion 23 names: `README.md`, `CHEAT_SHEET.md`
+    and `rules/eu261-2004/PACK.md`. The fourth, the what-if pack's `PACK.md`, was cut at G2.
+  - The JUnit count is quoted in the cheat sheet with its command. It is not in the README (plan rule 20).
+  - The drills say plainly that any drill adding Java passes the 4,000 line cap, and that drills 2 and 3 change
+    the frozen checks, so they are to be done on a practice branch.
+- The split of 66 and 4 in story 3 was worked out again for the cheat sheet, by a script outside the repo
+  (`C:\scratch\eu261-docs\compare.py`) over `cases/cases.csv` and the unused answers file named in G3. It gave
+  the same split and the same four case ids as G3. The cheat sheet labels it as a record and not as evidence.
+- The cause of the stop that led to the restarts (a usage limit) is taken from the brief for this step. The
+  repo records only the earlier starts of modules 2 and 4 and the gap in commit times.
+- R25 of the review findings is closed: `CHEAT_SHEET.md` exists, so criteria 19, 23 and 24 can be checked.

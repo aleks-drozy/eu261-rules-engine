@@ -2,6 +2,12 @@
 
 Turns flight delay and cancellation rules into a tested decision table, so the same facts always get the same answer, with the article behind it.
 
+The problem: these rules flip at exact lines of hours, days and kilometres, and a support team must give the same answer every time.
+
+What it shows: rules in tables anyone can read, an article behind every answer, and tests measured against bugs planted on purpose.
+
+Run it with one command, with no Maven and no network: `.\demo.cmd` on Windows, `./demo.sh` elsewhere. It needs JDK 22 or newer.
+
 Worked cases, as the `sample` command prints them. The engine decides every cell when it runs.
 
 <!-- sample:start -->
@@ -35,8 +41,7 @@ Worked cases, as the `sample` command prints them. The engine decides every cell
 
 Draft, for Alex to confirm before any push:
 
-> Commissioned and directed by Alex. Designed, written and tested by AI coding agents to his brief. Verified by
-> the tests and the scoreboard in this repo.
+> Commissioned and directed by Alex. Designed, written and tested by AI coding agents to his brief. Verified by the tests and the scoreboard in this repo.
 
 The scoreboard is the `scoreboard` command. Its first round is recorded in `evidence/round1.txt`.
 
@@ -53,8 +58,8 @@ Demo, from the repo root, with no Maven and no network:
 ```
 
 It prints the sample table, runs every check in the catalogue, checks each decision table for gaps and
-overlaps, and ends with the path `report/index.html`, a plain static page it writes. Add `--open` to open that
-page in a browser.
+overlaps, prints the planted-bug results of round 1, and ends with the path `report/index.html`, a plain static
+page it writes. Add `--open` to open that page in a browser.
 
 Full test run:
 
@@ -81,7 +86,8 @@ Other commands, run from the repo root as `java src/main/java/rights/Main.java <
 |---|---|
 | `cases` | Runs every worked case and says how many match. |
 | `check --case C001 --explain` | One case with its explain trail: each table row that fired, with its article. C001 is the Dublin to Madrid delay. |
-| `audit` | The table check: combinations, gaps and overlaps for each table. |
+| `audit` | The table check: combinations, gaps and overlaps for each table. `audit --pack <dir>` checks another rule pack folder. |
+| `scoreboard` | Runs every check against every planted bug and prints the result, survivors first. With `--round N --frozen-at <hash> --write <file>` it also writes an evidence file, and it refuses a file that exists already. |
 | `counts` | Prints the numbers block below. |
 | `sample` | Prints the sample block above. |
 | `report` | Writes `report/index.html` only. |
@@ -181,7 +187,7 @@ about one flight, and no engine part, planted ones included, keeps any state. PR
 drawn flight uses, so only an engine that reads the whole airport table could fail it. They are kept because
 the spec names them.
 
-The bugs are hand-planted. This is not mutation testing. A mutation tool such as PIT is a natural next step.
+These are 22 hand-planted bugs. This is not mutation testing. A mutation tool such as PIT is a natural next step.
 
 ## Which text is implemented
 
@@ -234,3 +240,4 @@ A local rehearsal built a fresh clone on Windows, in PowerShell and in Git Bash,
 - Airports: codes, names and coordinates copied from the OurAirports data file (the Unlicense). The address,
   the date and the number of rows are in `airports/AIRPORTS_SOURCE.md`.
 - Reading choices and build decisions: `DECISIONS.md`. Notes on the worked cases: `cases/CASES_NOTES.md`.
+- A plain-English guide to the project, its glossary and its open questions: `CHEAT_SHEET.md`.

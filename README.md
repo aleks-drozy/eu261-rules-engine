@@ -63,7 +63,13 @@ Full test run:
 ./mvnw -B verify       (Linux, macOS, Git Bash)
 ```
 
-Measured times: not yet written to `evidence/timings.txt`. The timed runs of the CI rehearsal are still to do.
+Measured times, from `evidence/timings.txt`, in a fresh clone on Windows 11 with JDK 26.0.1, timed with
+`Measure-Command` and rounded here to one decimal place:
+
+- Demo: 6.8, 7.1 and 7.2 seconds over three runs.
+- Full test run with an empty Maven repository folder (`"-Dmaven.repo.local=..."`): 37.9 seconds. Maven itself
+  was already downloaded. With an empty wrapper folder as well, so that Maven was downloaded too: 39.8 seconds.
+- Full test run with a warm cache: green five times in a row, 16.5 to 20.6 seconds each.
 
 Demo needs JDK 22 or newer. The build compiles at release level 21. Both were run on JDK 26 only. On an older
 JDK the demo script stops with a message that names another way to run the demo, and that message has not been
@@ -215,6 +221,9 @@ Next step: a second rule pack for Regulation (EU) 2026/2202, so the two can be c
 
 `.github/workflows/ci.yml` runs `./mvnw -B verify` and `./demo.sh` on Ubuntu and Windows with Temurin 25.
 Workflow file included, not yet run.
+
+A local rehearsal built a fresh clone on Windows, in PowerShell and in Git Bash, on JDK 26.0.1
+(`evidence/timings.txt`). It does not cover the Ubuntu leg or Temurin 25.
 
 ## Licence and sources
 

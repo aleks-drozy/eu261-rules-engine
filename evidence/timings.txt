@@ -1,0 +1,57 @@
+Timings: eu261-rules-engine
+
+Measured on 2026-11-22 by the AI agent that ran the CI rehearsal step of the build. Written by an editor as
+UTF-8 with no byte order mark, not by shell redirection. Every figure below was printed by a command run in a
+fresh clone of this repo. Nothing here comes from a plan or a spec.
+
+Setup
+- Clone: git clone of this repo into C:\scratch\eu261-devops-clone, at commit fb29024.
+- Machine: Microsoft Windows 11 Home 10.0.26200, Windows PowerShell 5.1.26100.9818, git 2.54.0.windows.1,
+  core.autocrlf true (so the clone's working tree had CRLF line ends wherever .gitattributes allows them).
+- Toolchain, as printed by .\mvnw.cmd -v in the clone: Apache Maven 3.9.16, Java 26.0.1 (Oracle Corporation).
+- Timer: PowerShell Measure-Command, TotalSeconds as printed, unless a line says otherwise. These are wall
+  clock seconds and include starting the wrapper and the JVM.
+
+Demo: .\demo.cmd in the clone root, no Maven, no network, no report folder before run 1
+- run 1: 6.8183016 s, exit 0
+- run 2: 7.0658688 s, exit 0
+- run 3: 7.247942 s, exit 0
+- Each run printed 51 lines, and the last line was report/index.html.
+
+Cold cache build (criterion 16)
+- Command: Measure-Command { .\mvnw.cmd -B "-Dmaven.repo.local=C:\scratch\eu261-cold-repo" verify }
+- C:\scratch\eu261-cold-repo was created just before and held 0 items. target\ was deleted first.
+- 37.941677 s, exit 0.
+- Surefire summary: Tests run: 237, Failures: 0, Errors: 0, Skipped: 1. BUILD SUCCESS.
+- The log has 193 "Downloaded from central" lines. The folder held 523 files afterwards.
+- Not in this figure: the download of Maven itself. The wrapper took Maven 3.9.16 from the wrapper folder
+  under ~/.m2, where an earlier build on this machine had put it.
+
+Build with an empty wrapper folder as well
+- Command: $env:MAVEN_USER_HOME = 'C:\scratch\eu261-devops-mvnhome' (an empty folder), then
+  Measure-Command { .\mvnw.cmd -B "-Dmaven.repo.local=C:\scratch\eu261-devops-cold2" verify } (an empty folder).
+  target\ was deleted first.
+- 39.7520134 s, exit 0.
+- The wrapper downloaded Maven 3.9.16 into the empty folder. mvnw.cmd stops with an error when the download
+  does not match distributionSha256Sum, and the build went on, so the check passed.
+- Surefire summary: Tests run: 237, Failures: 0, Errors: 0, Skipped: 1. BUILD SUCCESS.
+
+Five runs in a row (criterion 16)
+- Command: Measure-Command { .\mvnw.cmd -B verify }, five times one after the other, warm cache (~/.m2).
+  target\ was deleted before run 1 only.
+- run 1: 20.6006641 s, exit 0, Tests run: 237, Failures: 0, Errors: 0, Skipped: 1, BUILD SUCCESS
+- run 2: 16.5494408 s, exit 0, Tests run: 237, Failures: 0, Errors: 0, Skipped: 1, BUILD SUCCESS
+- run 3: 16.7596582 s, exit 0, Tests run: 237, Failures: 0, Errors: 0, Skipped: 1, BUILD SUCCESS
+- run 4: 16.6444657 s, exit 0, Tests run: 237, Failures: 0, Errors: 0, Skipped: 1, BUILD SUCCESS
+- run 5: 16.9820654 s, exit 0, Tests run: 237, Failures: 0, Errors: 0, Skipped: 1, BUILD SUCCESS
+
+Git Bash (criterion 14), timed with date before and after, not with Measure-Command
+- bash ./mvnw -B verify, the first build in the clone, warm cache (~/.m2): 35.64 s, exit 0,
+  Tests run: 237, Failures: 0, Errors: 0, Skipped: 1, BUILD SUCCESS.
+- ./demo.sh, with no report folder before it: 7.03 s, exit 0. No byte at or above 128 in its output, and the
+  last line was report/index.html.
+
+Not covered by these runs
+- The GitHub Actions workflow in .github/workflows/ci.yml has not been run. No figure here is from CI.
+- The Ubuntu leg of the workflow. Every run above was on Windows.
+- Temurin 25, the JDK the workflow names. Every run above used JDK 26.0.1.

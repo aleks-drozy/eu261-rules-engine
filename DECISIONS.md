@@ -1740,3 +1740,61 @@ assertion that can fail:
   `distance_km_override` of 0 or less, the same airport at both ends, and an arrival not later than its
   departure (scheduled, actual and re-routing) are refused, and NaN is refused by R5. Tests: four rows in
   `CsvTest`, beside the NaN row. All 70 shipped cases still load.
+
+## CI rehearsal log
+
+Step 7 of section (d) of the plan: the workflow file checked against the spec, and a clean-clone build proved
+on this machine. Written by the AI agent that ran the step.
+
+### C1. The workflow file checked against the spec (2026-11-22)
+
+`.github/workflows/ci.yml` was read line by line against spec section 3. Every item matches:
+
+- One job, `build`, with the matrix `ubuntu-latest` and `windows-latest`.
+- `actions/setup-java` with `distribution: temurin` and `java-version: '25'`. No other JDK leg.
+- Steps in the spec's order: checkout, setup-java, `./mvnw -B verify`, `./demo.sh`, then one upload of
+  `target/surefire-reports` and `report/` with `if: always()`.
+- Both `run` steps set `shell: bash`.
+- Actions pinned to major tags: `actions/checkout@v6`, `actions/setup-java@v5`, `actions/upload-artifact@v6`.
+  That these tags exist rests on the listing recorded in B4, made earlier the same day. This step did not list
+  them again, so that it used no network beyond Maven Central through the wrapper.
+- Beyond the spec's list, as B4 records: `permissions: contents: read`, `fail-fast: false`, and an artifact
+  name that carries the operating system.
+
+No change was made to the file. The workflow has not been run, and nothing in this repo may say it has.
+
+### C2. Clean-clone proof and timings (2026-11-22)
+
+- Copy: `git clone C:\Users\Alex\Projects\eu261-rules-engine C:\scratch\eu261-devops-clone`, at `fb29024`.
+  This machine has `core.autocrlf true`, so `git ls-files --eol` in the clone counted 101 files with CRLF in the
+  working tree and 12 with LF, as `.gitattributes` asks.
+- Git Bash in the clone: `bash ./mvnw -B verify` exited 0 (criterion 14), and `./demo.sh` exited 0 with no
+  byte at or above 128 in its output.
+- PowerShell in the clone: the cold-cache build with `C:\scratch\eu261-cold-repo` empty exited 0, the demo
+  exited 0 three times, and `.\mvnw.cmd -B verify` was green five times in a row (criterion 16). Every
+  Surefire summary showed 0 failures, 0 errors and 1 skipped.
+- The measured times are in `evidence/timings.txt`, written with an editor as UTF-8, and quoted in the README
+  under "How to run", rounded to one decimal place. The README's CI section says the workflow is not yet run
+  and that the rehearsal does not cover the Ubuntu leg or Temurin 25.
+- Nothing broke on the clean clone, so no code, test, script or build file was changed in this step.
+- Added beyond the plan: one more timed build with `MAVEN_USER_HOME` set to an empty folder. The spec's
+  cold-cache command still takes Maven itself from the wrapper folder under `~/.m2`. This run shows that the
+  wrapper downloads Maven from nothing and passes its SHA-256 check. It is recorded apart in the evidence file.
+
+### C3. Executable bits and line ends, checked with git (2026-11-22)
+
+In the clone:
+
+- `git ls-files -s mvnw demo.sh`: both mode 100755 (criterion 15).
+- `git ls-files --eol mvnw`: `i/lf w/lf attr/text eol=lf` (criterion 15). `demo.sh` is the same. `demo.cmd`
+  and `mvnw.cmd` are `i/lf w/crlf attr/text eol=crlf`.
+- All 113 tracked files are `i/lf` in the index, and all 10 `.csv` files are LF in the working tree.
+- `git status --short` after the builds and the demos printed nothing. `target/` and `report/` show only as
+  ignored.
+
+### C4. What the rehearsal does not show (2026-11-22)
+
+- The Ubuntu leg. Every run was on Windows 11. Case-sensitive paths are covered here only by
+  `FixturePathCaseTest`.
+- Temurin 25. Every run used JDK 26.0.1, the only JDK on this machine.
+- GitHub's runners. The workflow has not been run. CI stays out of "What this shows" until it has run green.

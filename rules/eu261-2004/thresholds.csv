@@ -1,0 +1,18 @@
+name,value,unit,comparison,source
+band_short_max_km,1500,km,distance at or below this is band SHORT,"Art 7(1)(a), Art 6(1)(a)"
+band_medium_max_km,3500,km,distance above the SHORT limit and at or below this is band MEDIUM,"Art 7(1)(b), Art 6(1)(b)"
+comp_delay_min,180,minutes,arrival delay at or above this is compensated,"Sturgeon para 61, Nelson para 40"
+comp_delay_full_long_min,240,minutes,band LONG: arrival delay at or above this is paid in full and below it is paid at half,"Sturgeon para 63, Art 7(2)(c)"
+care_delay_short_min,120,minutes,band SHORT: departure delay at or above this gives care,Art 6(1)(a)
+care_delay_medium_min,180,minutes,band MEDIUM: departure delay at or above this gives care,Art 6(1)(b)
+care_delay_long_min,240,minutes,band LONG: departure delay at or above this gives care,Art 6(1)(c)
+refund_delay_min,300,minutes,departure delay at or above this gives the right to a refund,"Art 6(1)(iii), Art 8(1)(a)"
+notice_full_days,14,days,notice at or above this means no compensation for a cancellation,Art 5(1)(c)(i)
+notice_mid_days,7,days,notice at or above this and below the full notice is the middle window,Art 5(1)(c)(ii)
+reroute_mid_early_max,120,minutes,middle window: the re-routing departs at most this long before the scheduled departure,Art 5(1)(c)(ii)
+reroute_mid_late_lt,240,minutes,middle window: the re-routing arrives less than this long after the scheduled arrival,Art 5(1)(c)(ii)
+reroute_short_early_max,60,minutes,short notice: the re-routing departs at most this long before the scheduled departure,Art 5(1)(c)(iii)
+reroute_short_late_lt,120,minutes,short notice: the re-routing arrives less than this long after the scheduled arrival,Art 5(1)(c)(iii)
+reduction_short_max,120,minutes,band SHORT: a re-routed arrival at or below this long after the scheduled arrival halves the compensation,Art 7(2)(a)
+reduction_medium_max,180,minutes,band MEDIUM: a re-routed arrival at or below this long after the scheduled arrival halves the compensation,Art 7(2)(b)
+reduction_long_max,240,minutes,band LONG: a re-routed arrival at or below this long after the scheduled arrival halves the compensation,Art 7(2)(c)

@@ -2,13 +2,18 @@ package rights;
 
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
+import java.nio.file.Path;
+import rights.io.DataPaths;
+import rights.report.AuditCommand;
 import rights.report.Counts;
+import rights.rules.RulePack;
+import rights.rules.RulePackException;
 
 /** Command line entry point. The demo scripts start this file with the JDK source launcher. */
 public final class Main {
 
     static final String DEMO_LINE = "EU261 Rules Engine skeleton: build and demo wiring only, no rules yet.";
-    static final String USAGE = "usage: demo | counts";
+    static final String USAGE = "usage: demo | counts | audit [--pack <dir>]";
 
     private Main() {
     }
@@ -34,8 +39,28 @@ public final class Main {
         if (args[0].equals("counts")) {
             return counts(out);
         }
+        if (args[0].equals("audit")) {
+            return audit(args, out);
+        }
         out.println(USAGE);
         return 2;
+    }
+
+    /** audit checks the shipped rule pack. audit --pack <dir> checks another pack folder. */
+    private static int audit(String[] args, PrintStream out) {
+        String dir = DataPaths.RULE_PACK;
+        if (args.length == 3 && args[1].equals("--pack")) {
+            dir = args[2];
+        } else if (args.length != 1) {
+            out.println(USAGE);
+            return 2;
+        }
+        try {
+            return AuditCommand.run(RulePack.load(Path.of(dir)), out);
+        } catch (RulePackException e) {
+            out.println("audit: the rule pack cannot be loaded: " + e.getMessage());
+            return 1;
+        }
     }
 
     private static int counts(PrintStream out) {

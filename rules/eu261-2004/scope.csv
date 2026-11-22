@@ -1,0 +1,5 @@
+row_id,departs_zone,arrives_zone,carrier_is_eu,in_scope,article,note
+SC1,EU_EEA_CH,*,*,Y,Art 3(1)(a),The flight leaves an airport in the zone so it is covered on any carrier.
+SC2,OTHER,EU_EEA_CH,Y,Y,Art 3(1)(b),The flight comes into the zone from outside on a carrier licensed in the zone. The exception for benefits already received in the third country is not modelled.
+SC3,OTHER,EU_EEA_CH,N,N,Art 3(1)(b),The flight comes into the zone from outside on a carrier not licensed in the zone. Nothing is owed under this regulation.
+SC4,OTHER,OTHER,*,N,Art 3(1),Neither airport is in the zone. Nothing is owed under this regulation.

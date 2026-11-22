@@ -1,0 +1,16 @@
+row_id,event,band,extraordinary,delay_bucket,notice_bucket,reroute_exempt,reroute_reduction,amount_eur,article,note
+CP01,*,*,Y,*,*,*,*,0,"Art 5(3); Sturgeon para 69; Nelson para 40",Extraordinary circumstances are stated so no compensation is owed. The flag is a human input. Care and refund are decided in their own tables.
+CP02,DELAY,*,N,LT_3H,*,*,*,0,"Sturgeon para 61; Nelson para 40",The arrival delay is under the three hour line of the rulings so no compensation is owed.
+CP03,DELAY,SHORT,N,3H_TO_LT_4H|GE_4H,*,*,*,250,"Art 7(1)(a); Sturgeon para 61; Nelson para 40",Arrival three hours or more late on a flight of 1500 km or less.
+CP04,DELAY,MEDIUM,N,3H_TO_LT_4H|GE_4H,*,*,*,400,"Art 7(1)(b); Sturgeon para 61; Nelson para 40",Arrival three hours or more late on a flight in the middle band. No reduction is applied to a delay in this band.
+CP05,DELAY,LONG,N,3H_TO_LT_4H,*,*,*,300,"Art 7(1)(c), Art 7(2)(c); Sturgeon para 63; Nelson para 78",Arrival three hours or more but less than four hours late on a flight in the long band: half of EUR 600.
+CP06,DELAY,LONG,N,GE_4H,*,*,*,600,"Art 7(1)(c); Sturgeon para 61; Nelson para 40",Arrival four hours or more late on a flight in the long band: paid in full.
+CP07,CANCELLATION,*,N,*,GE_14D,*,*,0,Art 5(1)(c)(i),The passenger was told at least two weeks before the scheduled departure so no compensation is owed.
+CP08,CANCELLATION,*,N,*,D7_TO_13,Y,*,0,Art 5(1)(c)(ii),Told between two weeks and seven days before and re-routed inside the window for that notice so no compensation is owed.
+CP09,CANCELLATION,*,N,*,LT_7D,Y,*,0,Art 5(1)(c)(iii),Told less than seven days before and re-routed inside the window for that notice so no compensation is owed.
+CP10,CANCELLATION,SHORT,N,*,D7_TO_13|LT_7D,N,N,250,"Art 5(1)(c), Art 7(1)(a)",Cancellation with less than two weeks of notice and no re-routing inside the window: full amount for 1500 km or less.
+CP11,CANCELLATION,SHORT,N,*,D7_TO_13|LT_7D,N,Y,125,"Art 5(1)(c), Art 7(1)(a), Art 7(2)(a)",As the full amount row but the re-routed arrival is no more than two hours after the scheduled arrival: half of EUR 250.
+CP12,CANCELLATION,MEDIUM,N,*,D7_TO_13|LT_7D,N,N,400,"Art 5(1)(c), Art 7(1)(b)",Cancellation with less than two weeks of notice and no re-routing inside the window: full amount for the middle band.
+CP13,CANCELLATION,MEDIUM,N,*,D7_TO_13|LT_7D,N,Y,200,"Art 5(1)(c), Art 7(1)(b), Art 7(2)(b)",As the full amount row but the re-routed arrival is no more than three hours after the scheduled arrival: half of EUR 400.
+CP14,CANCELLATION,LONG,N,*,D7_TO_13|LT_7D,N,N,600,"Art 5(1)(c), Art 7(1)(c)",Cancellation with less than two weeks of notice and no re-routing inside the window: full amount for the long band.
+CP15,CANCELLATION,LONG,N,*,D7_TO_13|LT_7D,N,Y,300,"Art 5(1)(c), Art 7(1)(c), Art 7(2)(c)",As the full amount row but the re-routed arrival is no more than four hours after the scheduled arrival: half of EUR 600.

@@ -114,6 +114,188 @@ must meet. Planted bugs, the review passes, the CI rehearsal and the cheat sheet
 - The line budgets in the plan are targets. The only measured figure in it is the one printed by `counts`
   at `skeleton-green`.
 
+## Interpretation log
+
+The reading choices behind `rules/eu261-2004`, each with the article or ruling it rests on and the date the
+source was read. Every source was read on 2026-11-22, at the addresses listed in `rules/eu261-2004/PACK.md`.
+Entries I1 to I12 follow the twelve minimum entries of the build spec, section 5, in the same order. I13 to I15
+are added. Words in quotation marks are the exact words of the source.
+
+### I1. The 3 hour delay right comes from the rulings, not from the 2004 text (read 2026-11-22)
+
+- Choice: an arrival delay of 3 hours or more is compensated at the amounts of Art 7. Rows CP02 to CP06,
+  threshold `comp_delay_min`.
+- Source: in the 2004 text, Art 6 (delay) gives care and a refund only. Compensation is given for a
+  cancellation (Art 5(1)(c)) and for denied boarding (Art 4(3)). The delay right comes from Sturgeon,
+  paragraphs 61 and 69 and point 2 of the operative part, confirmed by Nelson, paragraph 40 and point 1 of the
+  operative part. Nelson paragraph 29 says that no provision of the regulation expressly gives that right.
+
+### I2. A delay on the long band: half under 4 hours, full from exactly 4h00 (read 2026-11-22)
+
+- Choice: on the LONG band an arrival delay of 3h00 to 3h59 pays EUR 300 (CP05) and a delay of 4h00 or more
+  pays EUR 600 (CP06). Exactly 4h00 is paid in full. Threshold `comp_delay_full_long_min`, "at or above".
+- Source: Sturgeon paragraph 63 allows the half amount of Art 7(2)(c) for a delay that is "less than four
+  hours". Nelson paragraph 78 repeats it.
+- The cancellation side points the other way, and the pack follows the text there too. Art 7(2) halves when the
+  re-routed arrival "does not exceed" the scheduled arrival by two, three or four hours. So a re-routed arrival
+  exactly 4h00 late on the LONG band is halved (CP15, `reduction_long_max`, "at or below"). The two 240 minute
+  lines differ on purpose.
+- On the SHORT and MEDIUM bands a delay is never halved (CP03, CP04). Paragraph 63 applies only point (c) of
+  Art 7(2) to delays. A MEDIUM delay of exactly 3h00 therefore pays EUR 400, although applying point (b) to
+  delays in the same way could be argued to halve it.
+
+### I3. Whether each threshold is inclusive, one line per threshold (read 2026-11-22)
+
+1. `band_short_max_km` 1500: inclusive, 1500 km is SHORT. Art 7(1)(a) and Art 6(1)(a): "1500 kilometres or less".
+2. `band_medium_max_km` 3500: inclusive, 3500 km is MEDIUM. Art 7(1)(b) and Art 6(1)(b) say "between 1500 and
+   3500 kilometres", which does not settle the end point. Reading it as inclusive is a choice. The zone part of
+   the band rule is in I5.
+3. `comp_delay_min` 180: inclusive. Sturgeon paragraph 61: "equal to or in excess of three hours".
+4. `comp_delay_full_long_min` 240: inclusive for the full amount, and below it is half. Sturgeon paragraph 63:
+   "less than four hours" is halved. See I2.
+5. `care_delay_short_min` 120: inclusive. Art 6(1)(a): "two hours or more".
+6. `care_delay_medium_min` 180: inclusive. Art 6(1)(b): "three hours or more".
+7. `care_delay_long_min` 240: inclusive. Art 6(1)(c): "four hours or more".
+8. `refund_delay_min` 300: inclusive. Art 6(1)(iii): "at least five hours".
+9. `notice_full_days` 14: inclusive, 14 days of notice means no compensation. Art 5(1)(c)(i): "at least two
+   weeks". Two weeks is read as 14 days.
+10. `notice_mid_days` 7: inclusive, 7 days is in the middle window. Art 5(1)(c)(iii) covers "less than seven
+    days", so 7 days falls under point (ii), "between two weeks and seven days".
+11. `reroute_mid_early_max` 120: inclusive. Art 5(1)(c)(ii): "no more than two hours before".
+12. `reroute_mid_late_lt` 240: exclusive, so a re-routed arrival exactly 4h00 late is outside the window. Art
+    5(1)(c)(ii): "less than four hours after".
+13. `reroute_short_early_max` 60: inclusive. Art 5(1)(c)(iii): "no more than one hour before".
+14. `reroute_short_late_lt` 120: exclusive. Art 5(1)(c)(iii): "less than two hours after".
+15. `reduction_short_max` 120: inclusive. Art 7(2)(a): the arrival "does not exceed" the scheduled arrival "by
+    two hours".
+16. `reduction_medium_max` 180: inclusive. Art 7(2)(b): "by three hours", under the same "does not exceed".
+17. `reduction_long_max` 240: inclusive. Art 7(2)(c): "by four hours", under the same "does not exceed".
+
+### I4. Care after a cancellation, whatever the notice (read 2026-11-22)
+
+- Choice: every cancellation gets meals and calls, whatever the notice period. Hotel and transport are added
+  when the passenger is re-routed and the new departure is at least the day after the planned one. Rows CA10
+  to CA12, which have no notice column.
+- Source: Art 5(1)(b). Unlike Art 5(1)(c), it has no notice condition. Art 9(1)(a) gives meals and
+  refreshments "in a reasonable relation to the waiting time", so with long notice the care actually owed may
+  be nothing. The engine reports the right, not its size, and the notes of CA10 and CA11 say "whatever the
+  notice period". A planning sample that gave no care at 15 days of notice is arguable and is not followed.
+
+### I5. Airports in the EEA states and Switzerland are treated as inside the zone (read 2026-11-22)
+
+- Choice: an airport in Norway, Iceland or Switzerland (or another EEA state) counts as `EU_EEA_CH`, both for
+  scope (Art 3(1)(a) and (b)) and for the band rule. The band rule puts any flight of more than 1500 km with
+  both airports in the zone in MEDIUM, from "all intra-Community flights of more than 1500 kilometres" in Art
+  6(1)(b), Art 7(1)(b) and Art 7(2)(b).
+- Source: the Official Journal text says "the territory of a Member State to which the Treaty applies" and
+  "intra-Community". Its title carries "Text with EEA relevance". The extension to the EEA states and to
+  Switzerland comes from agreements outside the 2004 text, and none of them was opened on the build date. So
+  this choice rests on general knowledge, not on a page read here. The country list behind the zone column is
+  in `airports/AIRPORTS_SOURCE.md` (see M1.4).
+- Cases that depend on the band part: C021 and C056 (Helsinki to Tenerife South, a delay and a cancellation)
+  and C022 (Dublin to Larnaca, a delay). Each has both airports in the zone and more than 3500 km, and expects
+  the MEDIUM amount. This confirms the list in M2.3. A scratch great circle calculation over the rows of
+  `airports/airports.csv` (outside the repo, not committed) found no other case with both ends in the zone
+  above 3500 km. The engine's own distances arrive with M5.
+- Cases with an airport in Norway, Iceland or Switzerland, whose scope or band depends on the EEA and Swiss
+  part of this choice: C006, C007, C011, C012, C017, C020, C036, C041, C052, C054, C055 and C068. The list comes
+  from an `awk` join of `airports/airports.csv` (country NO, IS or CH: OSL, KEF, ZRH) with `cases/cases.csv`.
+
+### I6. Notice is an input in whole days (read 2026-11-22)
+
+- Choice: `noticeDays` is a whole number given with the case. The engine does not work it out from
+  timestamps, and it does not decide how days are counted. Two weeks is 14 days.
+- Source: Art 5(1)(c)(i) to (iii), "two weeks" and "seven days". Art 5(4) puts the burden of proving whether
+  and when the passenger was told on the carrier, which is a matter of evidence outside the engine.
+
+### I7. "Overnight" is a change of local calendar date (read 2026-11-22)
+
+- Choice: `overnight` is Y when the local calendar date of the new departure, at the departure airport's
+  offset, is later than the local date of the scheduled departure. For a delay the new departure is the actual
+  departure. For a cancellation it is the re-routing departure.
+- Source: Art 6(1)(ii), "at least the day after the time of departure previously announced", and Art 5(1)(b),
+  "at least the day after the departure as it was planned". Art 9(1)(b) ties the hotel to a stay that "becomes
+  necessary". The engine does not judge necessity and uses the date test only.
+
+### I8. Single-leg flights only (read 2026-11-22)
+
+- Choice: no connections. The final destination is the arrival airport of the one flight, and the distance is
+  the distance between its two airports.
+- Source: Art 2(h) defines the final destination, including the case of directly connecting flights, and the
+  last subparagraph of Art 7(1) bases the distance on the last destination. Neither is modelled beyond one leg.
+
+### I9. The exception in Art 3(1)(b) is not modelled (read 2026-11-22)
+
+- Choice: a flight into the zone from a third country on a Community carrier is in scope (SC2) without asking
+  whether the passenger received benefits or compensation and assistance in that third country. The note of
+  SC2 says so.
+- Source: Art 3(1)(b). Also not modelled: the conditions of Art 3(2) to 3(6) (a confirmed reservation and
+  check-in, free or reduced fares, the type of aircraft, package tours). Every case is taken to meet them.
+
+### I10. Earth radius for the great circle distance (read 2026-11-22)
+
+- Choice: the `GreatCircle` class of M5 uses one named constant for the Earth radius, 6371.0 km, a common
+  rounded mean radius. It is written from general knowledge. No page opened on the build date gives it.
+- Source: Art 7(4) asks for "the great circle route method" and names no radius.
+- Effect: a distance scales with the radius. The scratch calculation of I5 found no case route whose band
+  changes when the radius is moved between the polar and the equatorial value. Boundary checks inject
+  distances through `distanceKmOverride` (on and just past 1500 km and 3500 km), so the radius cannot flip a
+  band in those checks.
+- The case author's own scratch script (M2.3) used the same radius. A match on a distance between the cases and
+  the engine is therefore not two separate choices.
+
+### I11. Which text each line was read from (read 2026-11-22)
+
+- Every row and every threshold was checked against the Official Journal text of Regulation (EC) No 261/2004
+  at https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32004R0261 (OJ L 46, 17.2.2004), and the
+  delay rows also against the two rulings at the addresses in `PACK.md`.
+- No line comes from a consolidated version or from the amending regulation. The EUR-Lex page of the regulation
+  lists consolidated versions in its sidebar. None was opened, and none is cited in any file.
+- The version test of the spec was applied: Articles 5, 6 and 7 as read speak of a "flight". The one
+  "journey" in the articles read is in Art 8(1)(a), "the part or parts of the journey not made", on the same
+  Official Journal page.
+
+### I12. The exact words relied on for the 3 hour line (read 2026-11-22)
+
+- Sturgeon paragraph 61: "a loss of time equal to or in excess of three hours", that is when passengers reach
+  their final destination "three hours or more after the arrival time originally scheduled". The same words
+  are in paragraph 69, in point 2 of the operative part, in Nelson paragraph 40 and in point 1 of the Nelson
+  operative part.
+- So 3h00 exactly is compensated, `comp_delay_min` is "at or above" 180 minutes, and the delay is measured at
+  arrival, against the scheduled arrival time.
+
+### I13. Extraordinary circumstances remove compensation and nothing else (read 2026-11-22)
+
+- Choice: when the extraordinary flag is Y the amount is 0 (CP01). The care and refund tables have no such
+  column. The flag is a human input: the engine does not decide whether circumstances were extraordinary.
+- Source: Art 5(3) for a cancellation, Sturgeon paragraph 69 and Nelson paragraph 40 for a delay. Each speaks of
+  compensation only. Art 5(1)(a) and (b) and Art 6(1) give care and a refund with no such exception.
+
+### I14. Which delay each table measures (read 2026-11-22)
+
+- Compensation uses the delay at arrival (I12). Care and refund use the delay at departure, because Art 6(1)
+  speaks of a flight "delayed beyond its scheduled time of departure".
+- The refund at five hours (Art 6(1)(iii)) is a point under the band lead-in of Art 6(1), which needs a delay
+  of two, three or four hours by band. Five hours passes all three, so `refund.csv` needs no band column.
+
+### I15. Spec wording that the source page states differently (read 2026-11-22)
+
+- The build spec describes the EUR-Lex reuse terms as reuse "with the source acknowledged". The legal notice
+  says that, unless otherwise specified, the legal documents in EUR-Lex may be reused for commercial or
+  non-commercial purposes, under Decision 2011/833/EU. The condition to acknowledge the source is written
+  there for the site's editorial content, which is under a Creative Commons Attribution licence. `PACK.md`
+  states the terms as the page gives them and names EUR-Lex as the source anyway.
+- No other difference was found between the spec's default reading (section 5) and the text. No row or
+  threshold written by the earlier start of this module was changed by this check.
+
+### W1. The what-if value is not a care figure of the amending regulation (read 2026-11-22)
+
+For M7 (spec section 7). The provisions on care in Regulation (EU) 2026/2202 were read on its CELEX page on
+2026-11-22, and the whole page was searched for "90", "ninety", "minute" and "one and a half". No care
+provision uses 90 minutes. The figure 90 appears on the page only inside the number of another act. M7 keeps
+the value 90 and the folder name `rules/hypothetical-care-90min`. By rule, nothing else about the content of
+that regulation is written in this repo.
+
 ## Module log
 
 ### M1.1 CSV reader: what it accepts and what it refuses (2026-11-22)
@@ -397,3 +579,106 @@ slashes, the line number, and for a bad cell the row id, the column and the valu
   budgets for modules 4 to 6 the size checkpoint line of 2,600 would be passed, so the manager should expect
   to apply the cut order at the gate or to lower the later budgets. `RulePack.java` is over the 150 line aim
   and under the 200 line limit.
+
+### M4.1 Sources: what was opened, when, and from which address (2026-11-22)
+
+- The earlier start of this module saved six pages to `C:\scratch\eu261-m4-sources` at 09:12 and recorded no
+  address for them. So every source was opened again here with plain `curl -L`, with no certificate option,
+  into `C:\scratch\eu261-m4-sources\fetch-2`, with a log of each request (`fetch-log.txt`).
+- EUR-Lex answered many requests with HTTP 202, an empty body and the header `x-amzn-waf-action: challenge`,
+  which is a bot check. It was not worked around: no browser, no other user agent, no challenge solved. The
+  same plain request was sent again, one at a time, three minutes apart, until it was answered with 200. The
+  log holds 20 answers of 202 besides the ones below.
+- Answered with HTTP 200, times in UTC, all on 2026-11-22:
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32004R0261 at 09:26:45 (the Official Journal text)
+  - http://data.europa.eu/eli/reg/2004/261/oj at 10:22:36, redirected to https://eur-lex.europa.eu/eli/reg/2004/261/oj
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62007CJ0402 at 09:46:30 (Sturgeon)
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62010CJ0581 at 10:28:54 (Nelson)
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R2202 at 09:40:29 (the amending regulation)
+  - https://eur-lex.europa.eu/content/legal-notice/legal-notice.html at 10:10:34 (the legal notice)
+- Each fresh page was compared with the 09:12 copy of the same document, after removing the session tokens.
+  The five legal pages differ from it at most in one monitoring script tag. The legal notice differs only in attributes
+  of its footer links, and its copyright text is the same. So the reading done on the 09:12 copies is a
+  reading of the pages at the addresses above. The 09:12 copies of the regulation, the ELI page and the two
+  rulings are also the same, apart from session tokens, as the pages the case author fetched at 08:44 from the
+  addresses in `cases/CASES_NOTES.md`.
+- `PACK.md` records each address with the date read. The times and the log stay in the scratch folder.
+
+### M4.2 The status statement, confirmed at source (2026-11-22)
+
+- On the CELEX 32026R2202 page the title names Regulation (EU) 2026/2202 of the European Parliament and of the
+  Council of 16 September 2026, amending Regulation (EC) No 261/2004. Its last article says "It shall apply
+  from 23 October 2027." The three facts match the spec wording, so the first line of
+  `rules/eu261-2004/PACK.md` is the spec's statement word for word, and there is no difference to log.
+- The page of Regulation 261/2004 shows the act as in force, which fits "as in force on 2026-11-22".
+- No text addressed to AI agents was found on any of the pages (a search of their plain text for phrases such
+  as "AI agent", "language model" and "ignore previous").
+- The pages of the two rulings name the parties, some of which are carriers. As in M2.3, those names are not
+  written in any file. The rulings are cited by the first party and the case numbers only.
+
+### M4.3 The rule pack as finished (2026-11-22)
+
+- The five CSV files were written by the earlier start of this module and left uncommitted. They were read
+  here in full and checked line by line against the Official Journal text and the two rulings (I1 to I15). No
+  line was wrong against the text, so none was changed.
+- Rows, from `wc -l` less the header line: `thresholds.csv` 17, `scope.csv` 4, `compensation.csv` 15,
+  `care.csv` 12, `refund.csv` 3.
+- `PACK.md` was added. Its first line is the status statement. Then come "Not legal advice", the files, the
+  sources with the address and the date read, the version pin, the reuse terms with the date the legal notice
+  was read, and the note that the rules are in the builder's own words with no bulk copy of the legal text.
+- `grep -rIl "2026/2202" . --exclude-dir=.git --exclude-dir=target --exclude-dir=report` lists
+  `rules/eu261-2004/PACK.md` and this file only. The id of the consolidated version is in no file.
+
+### M4.4 The audit command (2026-11-22)
+
+- `rights.report.AuditCommand.run(RulePack, PrintStream)` returns the exit code. It prints one line per table,
+  in the pack's order: the table name, the combinations checked, `gaps N` and `overlaps N`. Under it come the
+  gaps (each uncovered combination as `column=value` pairs) and the overlaps (both row ids and the combination
+  they share). The last line is `PASS` or `FAIL`.
+- `MAX_SHOWN = 10`. One missing row can leave hundreds of combinations uncovered (the compensation table alone
+  has 432), so at most 10 gaps and 10 overlaps are printed per table, then a line `... and N more`. The figures
+  on the table line are always the full counts.
+- It is its own small class and not a method on `ConsoleReport`, which does not exist yet (M7). The build plan
+  leaves this to the builder.
+- `Main`: `audit` checks the folder in `DataPaths.RULE_PACK`, and `audit --pack <dir>` checks another folder.
+  Exit 0 when every table has no gap and no overlap. Exit 1 when any table has one, and also when the pack
+  cannot be loaded, with the loader's message after `audit: the rule pack cannot be loaded: `. Exit 2 with the
+  usage line for an unknown flag, a missing folder argument or an extra argument.
+- Exit 1 for a pack that cannot be loaded is a choice. The spec gives 1 for a failed audit and 2 for bad usage.
+  A missing or broken pack folder is a failed check of the pack, not a mistake on the command line.
+- Public additions: `AuditCommand` with `run`. `Main.USAGE` now lists `audit [--pack <dir>]`.
+
+### M4.5 `DataPaths.RULE_PACK` (2026-11-22)
+
+`DataPaths.RULE_PACK` is `rules/eu261-2004`, a folder. The five file names inside it are fixed by the rule pack
+loader. `DataPaths.all()` now returns three paths. `FixturePathCaseTest` (M8) compares each with the spelling
+of `Path.toRealPath()`, which works for a folder as it does for a file. `Main` and the tests open the pack
+only through this constant.
+
+### M4.6 Tests (2026-11-22)
+
+- `RealPackTest`, 4 tests: the folder holds exactly the five CSV files and `PACK.md`; all four tables audit
+  with no gap and no overlap; every row has an article or a ruling paragraph and a note, and every threshold a
+  source and a comparison; the amounts used are exactly the seven allowed amounts of spec section 5 (written
+  in the test), `in_scope` is Y or N, and the care and refund cells are values of their enums.
+- `MainAuditTest`, 4 tests: the shipped pack exits 0 with the exact output shape; a copy with a deleted row
+  exits 1 and prints the uncovered combination; a copy with a widened row exits 1 and names both rows; a bad
+  flag, a missing argument and an extra argument exit 2; a missing pack folder exits 1 with the loader's
+  message.
+- Shown to fail: with the amount of CP11 changed from 125 to 150 in the working copy,
+  `.\mvnw.cmd -B -Dtest=RealPackTest test` reported 1 failure out of 4 tests, naming the amount set. The file
+  was put back from a copy and `sha256sum` printed the same value as before the change.
+- `.\mvnw.cmd -B verify` ran 64 tests with 0 failures, 0 errors and 0 skipped, 8 of them in the two new
+  classes. `java src\main\java\rights\Main.java audit` exited 0 and printed, for scope, compensation, care
+  and refund in that order, 8, 432, 96 and 4 combinations checked, each with gaps 0 and overlaps 0.
+
+### M4.7 Size after this module (2026-11-22)
+
+- `java src\main\java\rights\Main.java counts` printed, after this module: 2029 Java lines in 42 files, longest
+  line 120 characters, largest class 160 lines (`RulePack.java`).
+- The figure after module 3 was 1791, so this module added 238 lines against a budget of 110, over by 128. A
+  shell count of the same kind of line gives 58 for `AuditCommand` and 156 for the two test classes. The other
+  24 are in `Main` and `DataPaths`.
+- The running total is now 688 over the plan target of 1,341 for this point. 571 lines are left under the size
+  checkpoint line of 2,600 for modules 5 and 6, whose budgets add up to 1,180. The manager should expect to
+  apply the cut order at the gate, or to lower the later budgets.

@@ -1,0 +1,4 @@
+row_id,event,dep_delay_ge_5h,refund,article,note
+RF1,DELAY,N,NONE,Art 6(1)(iii),The departure delay is under five hours so there is no right to a refund.
+RF2,DELAY,Y,REFUND,"Art 6(1)(iii), Art 8(1)(a)",The departure delay is five hours or more so the passenger may give up the flight and take a refund of the ticket.
+RF3,CANCELLATION,*,REFUND_OR_REROUTE,"Art 5(1)(a), Art 8(1)",The flight is cancelled so the passenger chooses between a refund and re-routing.

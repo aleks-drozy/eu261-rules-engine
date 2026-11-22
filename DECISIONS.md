@@ -90,3 +90,26 @@ They are fixed for as long as the wrapper pins Maven 3.9.16.
 The spec tags the skeleton and builds the line counter next. The plan, section (d) step 1, builds the counter
 and then tags. The tag is placed after the counter, so the tag carries the wrapper, the pom, the scripts and the
 counter together. The bare skeleton, before the counter, is the first commit in the history.
+
+## Manager log
+
+### G1. Build plan and three calls made in it (2026-11-22)
+
+The module plan is `docs/BUILD_PLAN.md`: eight modules, M1 to M8, each mapped to the acceptance criteria it
+must meet. Planted bugs, the review passes, the CI rehearsal and the cheat sheet are left to their own teams.
+
+- The worked case pack is module 2, straight after the data types, the CSV reader and the airport file.
+  Reason: at that point the repo and its git history hold no rule file, no engine and no check, so the case
+  author's copy has nothing of that kind in it. The separation procedure of the spec is still run and
+  recorded. This shows order and folder content only. It does not show what an agent read.
+- The case author's copy also has its `.git` folder removed. The spec lists `src` and `rules`. A clone
+  carries history, and history would bring deleted folders back, so the plan adds this step.
+- Public additions beyond the spec's signature list are named in the plan so later teams can rely on them:
+  `DataPaths`, `AirportTable.with`, accessors on `RulePack` and `Thresholds`, `TableSchemas`,
+  `EngineFactory`, `Engine.rulePack()`, `Engine.airports()`, `Engine.withAirports`, `CheckRunner`,
+  `PlantedSection`, and a fixed format for `Check.requirement`. Each exists so that a check can test a
+  planted engine as a whole and so the trace file can be built without changing a check after the freeze.
+- The size checkpoint and the `checks-frozen` tag sit after module 6. The demo, the reports and the README
+  are modules 7 and 8, after the freeze, and do not touch `src/main/java/rights/checks` or `cases/`.
+- The line budgets in the plan are targets. The only measured figure in it is the one printed by `counts`
+  at `skeleton-green`.

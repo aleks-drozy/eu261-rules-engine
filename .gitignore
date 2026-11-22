@@ -1,4 +1,4 @@
-target/
-out/
-report/
+/target/
+/out/
+/report/
 tools/lib/

@@ -56,3 +56,37 @@ They are fixed for as long as the wrapper pins Maven 3.9.16.
 - `tools/JavaCheck.java` exits 0 on this machine (JDK 26.0.1). The message for JDK 21 and older was not run,
   because no older JDK is installed here.
 - Line endings and the executable bit follow `.gitattributes` and `git update-index --chmod=+x mvnw demo.sh`.
+
+### B6. Deviation from the spec: ignore rules are anchored to the repo root (2026-11-22)
+
+- The spec lists the ignore lines as `target/`, `out/`, `report/` and `tools/lib/`.
+- A line `report/` with no leading slash matches a folder of that name at any depth. It matched the Java package
+  folder `src/main/java/rights/report/`, so `Counts.java` and `LineCounter.java` were left out of `git status`.
+  `git check-ignore -v src/main/java/rights/report/Counts.java` named `.gitignore` line 3 as the cause.
+  A fresh clone would not have compiled.
+- Fix: the three top-level lines are written `/target/`, `/out/` and `/report/`. `tools/lib/` already has a slash
+  in the middle, so git anchors it without help. The generated `report/` folder at the repo root is still ignored.
+- Projects that copy the skeleton get the anchored lines, so a package named `report` or `out` is safe there too.
+
+### B7. The line counter behind `counts` (2026-11-22)
+
+- `rights.report.LineCounter` counts Java files under `src/` (main plus test). One file is treated as one class.
+- A line is code unless, after trimming, it is empty, starts with `//`, or sits inside a block comment that opened
+  at the start of a trimmed line. Code after the closing marker on the same line counts. A comment that trails
+  code does not remove the line.
+- Known limits, kept on purpose so the class stays small: a block comment opened after code on a line is not
+  tracked (the lines after it count as code), and a text block line that starts with a comment marker is read
+  as a comment.
+- The longest line is measured over every line, comments included.
+- The three limits (4000 lines, 120 characters, 200 lines per class) are constants in `LineCounter`, so
+  `StructureTest` can use the same numbers when it is written. `StructureTest` is not part of the skeleton.
+- Figures printed by `java src\main\java\rights\Main.java counts` on 2026-11-22, at the commit tagged
+  `skeleton-green`: 291 Java lines in 6 files, longest line 119 characters, largest class 102 lines.
+  A separate shell count over the same files (`grep -v` for blank and comment lines, `wc -l`) gave 291 as well.
+  These figures go out of date with the next commit. Run the command for current ones.
+
+### B8. Where the `skeleton-green` tag sits (2026-11-22)
+
+The spec tags the skeleton and builds the line counter next. The plan, section (d) step 1, builds the counter
+and then tags. The tag is placed after the counter, so the tag carries the wrapper, the pom, the scripts and the
+counter together. The bare skeleton, before the counter, is the first commit in the history.

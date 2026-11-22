@@ -11,15 +11,18 @@ import rights.io.CaseFile.CaseRow;
 import rights.io.DataPaths;
 import rights.report.AuditCommand;
 import rights.report.CasesCommand;
+import rights.report.ConsoleReport;
 import rights.report.Counts;
+import rights.report.HtmlReport;
+import rights.report.SampleOutput;
 import rights.rules.RulePack;
 import rights.rules.RulePackException;
 
 /** Command line entry point. The demo scripts start this file with the JDK source launcher. */
 public final class Main {
 
-    static final String DEMO_LINE = "EU261 Rules Engine skeleton: build and demo wiring only, no rules yet.";
-    static final String USAGE = "usage: demo | counts | audit [--pack <dir>] | cases | check --case <id> [--explain]";
+    static final String USAGE = "usage: demo [--open] | sample | report | counts | audit [--pack <dir>] | cases"
+            + " | check --case <id> [--explain]";
 
     private Main() {
     }
@@ -38,11 +41,13 @@ public final class Main {
             out.println(USAGE);
             return 2;
         }
-        if (args[0].equals("demo")) {
-            out.println(DEMO_LINE);
-            return 0;
+        boolean alone = args.length == 1;
+        boolean open = args.length == 2 && args[1].equals("--open");
+        boolean demo = args[0].equals("demo") && (alone || open);
+        if (demo || alone && (args[0].equals("sample") || args[0].equals("report"))) {
+            return show(args[0], open, out);
         }
-        if (args[0].equals("counts")) {
+        if (args[0].equals("counts") && alone) {
             return counts(out);
         }
         if (args[0].equals("audit")) {
@@ -87,6 +92,26 @@ public final class Main {
             return CasesCommand.checkOne(engine, cases, id, explain, out);
         } catch (RuntimeException e) {
             out.println("cases: " + e.getMessage());
+            return 1;
+        }
+    }
+
+    /** demo, sample and report. A data file that cannot be read, or a page that cannot be written, gives 1. */
+    private static int show(String command, boolean open, PrintStream out) {
+        try {
+            Path page = Path.of(DataPaths.REPORT);
+            if (command.equals("demo")) {
+                return ConsoleReport.demo(EngineFactory.standard(Path.of("")), page, open, out);
+            }
+            if (command.equals("report")) {
+                HtmlReport.write(page);
+                out.println(DataPaths.REPORT);
+            } else {
+                out.print(SampleOutput.block());
+            }
+            return 0;
+        } catch (RuntimeException e) {
+            out.println(command + ": " + String.valueOf(e.getMessage()).replace('\\', '/'));
             return 1;
         }
     }

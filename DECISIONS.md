@@ -1023,3 +1023,134 @@ date at `C:\scratch\eu261-m4-sources\fetch-2\reg-oj.html`. The page was not fetc
 - The size checkpoint line of 2,600 is passed by 749. 651 lines are left under the cap of 4,000, and the plan
   gives 520 to module 7, 230 to module 8 and about 700 to the planted classes and the scoreboard. The gate
   has to apply the cut order of spec section 16.
+
+### M7.1 What module 7 built, after the cut at the gate (2026-11-22)
+
+- Built: the `demo [--open]`, `sample` and `report` commands, and in `rights.report` the classes
+  `ConsoleReport`, `HtmlReport` (plain), `SampleOutput` and `PlantedSection`, with `Counts` extended.
+- Not built, as G2 cuts 1 to 3 decide: `rules/hypothetical-care-90min/`, `WhatIf`, the `what-if` command,
+  `WhatIfTest`, `Traceability`, the `trace` command, `evidence/traceability.csv` and `TraceabilityTest`.
+  Criteria 11 and 13 are not met. `Check.requirement` is unchanged, so the trace file can still be added later
+  without changing a check.
+- The plan's build order (commit after demo and sample, then after report) became one commit: the demo writes
+  the page, so the two steps cannot be green apart, and the three steps after them were cut.
+- `src/main/java/rights/checks` and `cases/` were not touched. `git diff --quiet checks-frozen --
+  src/main/java/rights/checks cases` exited 0 in Git Bash before the commit.
+
+### M7.2 The demo (2026-11-22)
+
+- `ConsoleReport.demo(Engine engine, Path page, boolean open, PrintStream out)` returns the exit code. This
+  signature is a public addition: the engine and the page path are parameters so a test can run the demo
+  against a pack with one wrong amount and write that page to a temp folder. `Main` passes the standard
+  engine and `report/index.html`.
+- The parts, in the order of spec section 10: (1) one header line with the pack name, its table row count and
+  "not legal advice, not a claims tool"; (2) the sample table of `SampleOutput`; (3) the whole check
+  catalogue run through `CheckRunner`, one line per check that does not pass, then `Worked cases: N ran,
+  M match` (from the worked case checks) and `All checks: N ran, M PASS`; (4) the table check, printed by
+  `AuditCommand.run`, the same code as the `audit` command; (5) the lines of `PlantedSection`; (6) one line
+  saying the what-if pack was cut, with no figure, as G2 cut 2 asks; (7) the page path as the last line.
+- Part 3 runs every check, not only the worked cases, because spec section 11 says the checks are run two
+  ways, by the demo and by JUnit.
+- Exit 0 only when every check passes and no table has a gap or an overlap. Otherwise 1, and the page is still
+  written. A data file that cannot be read or a page that cannot be written gives exit 1 with
+  `demo: <message>`, the same rule M4.4 and M5.5 chose for `audit` and `cases`. A bad flag gives exit 2.
+- `--open` calls `java.awt.Desktop.browse` after the page is written. Where no desktop is available it prints
+  one line naming the exception class, and the exit code does not change. `--open` was not run in this
+  session, because it would open a browser on this machine. Only the argument check is tested.
+- Line endings: `println` writes the platform separator (CR LF on Windows) and the sample block uses LF, as
+  `Counts` and `Explain` already do. The tests accept either.
+
+### M7.3 The sample block (2026-11-22)
+
+- `SampleOutput.block()` shows five worked cases: C001 (Dublin to Madrid, SHORT band, EUR 250), C022 (both
+  ends in the zone and over the middle band limit, EUR 400), C028 (LONG band, EUR 600), C037 (a departure from
+  a UK airport on a carrier not licensed in the zone, out of scope) and C044 (a cancellation with 6 days'
+  notice, EUR 125). The picks are a choice of examples. Every cell is decided by the engine when it runs.
+- Columns, as spec section 10 lists them: case, route, distance, event, key fact, compensation, care,
+  refund, table row and article. The distance cell also carries the band, asked of the engine as `Explain`
+  does. The key fact is the arrival delay for a delay and the notice in days for a cancellation, with
+  ", extraordinary" added when that flag is set. The row shown is the compensation row, or the scope row for
+  an out of scope flight, taken by its place in the trail (scope first, then compensation).
+- Public addition: `SampleOutput.block(Engine)`. `rows` and `table` are package-private and used by
+  `HtmlReport`.
+
+### M7.4 The report page (2026-11-22)
+
+- Plain, as G2 cut 1 asks: one static UTF-8 file with `<meta charset="utf-8">`, no script and no network
+  address. One line of inline CSS draws the cell borders.
+- Content: the status statement, read at run time from the first line of `rules/eu261-2004/PACK.md`, so the
+  statement is kept in one file; "Not legal advice. Not a claims tool."; the five files of the shipped pack as
+  HTML tables, straight from the CSV files, so the thresholds are shown as well as the four decision tables;
+  every worked case with the columns of the sample block; the lines of `PlantedSection`.
+- `HtmlReport.write(Path)` keeps the signature of spec section 6 and always uses the shipped engine, also
+  when the demo was given another one. Only a test does that.
+- The five pack file names are listed in `HtmlReport.PACK_FILES`, as `MainAuditTest` lists them. The rule pack
+  loader fixes the same names. A rename has to change both places.
+- `report` writes the page and prints its path, exit 0.
+
+### M7.5 Data paths (2026-11-22)
+
+- `DataPaths.RULE_PACK_NOTES` (`rules/eu261-2004/PACK.md`) is new and in `all()`.
+- `DataPaths.PLANTED_REGISTER` (`planted/REGISTER.csv`) and `DataPaths.REPORT` (`report/index.html`) are new
+  constants that are not in `all()`. The register does not exist until the planted-bug team writes it, and
+  the page is generated and ignored by git, so `FixturePathCaseTest` (M8) could not call `toRealPath` on
+  either in a fresh clone. The planted-bug team adds `PLANTED_REGISTER` to `all()` when it commits the file.
+
+### M7.6 The counts block (2026-11-22)
+
+`Counts.block()` keeps its three size lines and adds three: the checks in the catalogue with the number per
+technique (the catalogue is built, not run), the worked cases in `cases/cases.csv`, and the planted bugs
+registered (the data rows of `planted/REGISTER.csv`, 0 while that file does not exist). There is no JUnit test
+count. Printed on 2026-11-22: `Checks in the catalogue: 123 (worked case 70, boundary 34, property 8, table 4,
+time 7)`, `Worked cases: 70`, `Planted bugs registered: 0`.
+
+### M7.7 Tests changed and added (2026-11-22)
+
+- `MainTest` was renamed `MainUsageTest` with `git mv`, the name the plan gives. Its test
+  `demoPrintsOneLineAndExitsZero` asserted the skeleton's placeholder line, which the spec's demo replaces, so
+  that assertion was wrong from this module on. It was replaced by the golden structure test in
+  `ConsoleReportTest`, which checks more. The counts test was kept and now also checks that `sample` prints
+  `SampleOutput.block()`. The bad usage test now covers eight argument lists (no command, an unknown command,
+  and bad flags or extra arguments for `demo`, `sample`, `report`, `counts` and `cases`) and checks that the
+  usage line is printed.
+- `CountsTest` asserted three lines. The block now has six by design (M7.6), so the test was changed to six
+  lines and checks the new ones against `CheckCatalogue` and the case file. Its three old checks are kept.
+- New: `ConsoleReportTest` 2 tests (the seven parts in order, the last line `report/index.html`, ASCII only,
+  all worked cases matching, five sample rows with the Dublin to Madrid row at EUR 250 in the SHORT band with
+  row CP03; and a demo against a pack whose row CP03 pays 300, which exits 1, names `FAIL WC-C001`, shows
+  `EUR 300` in the sample and still writes the page). `HtmlReportTest` 2 tests (the head with the charset tag,
+  the status statement, no script and no `http`, a table per pack file, an escaped case row, the planted
+  line; and a page path whose folder is a file, which throws `UncheckedIOException`). With `MainUsageTest`,
+  6 `@Test` methods for the M4 and M7 share of the unit test minimum.
+- The golden structure test runs the demo with the real page path, so a test run writes `report/index.html`
+  in the repo. That folder is generated and ignored by git, and the demo writes it anyway.
+- Faults tried by hand, each file put back from a copy in `C:\scratch\eu261-m7` afterwards: the demo always
+  returning 0 (the wrong-amount test failed); the charset tag removed (the page test failed); `demo --opne`
+  accepted as `--open` (the usage test failed).
+
+### M7.8 Results (2026-11-22)
+
+- `.\mvnw.cmd -B verify` in PowerShell, and `./mvnw -B verify` in Git Bash: each 211 tests, 0 failures,
+  0 errors, 1 skipped.
+- `Measure-Command { .\demo.cmd }` in PowerShell: 5.50 seconds, exit 0, 28 lines, last line
+  `report/index.html`. `./demo.sh` in Git Bash: exit 0, the same last line, no byte at or above 128.
+- Git Bash greps of criteria 17, 18 and 22 printed nothing. `grep -rIl "2026/2202" . --exclude-dir=.git
+  --exclude-dir=target --exclude-dir=report` listed `DECISIONS.md` and `rules/eu261-2004/PACK.md` only.
+
+### M7.9 Size after this module (2026-11-22)
+
+- `java src\main\java\rights\Main.java counts` printed, after this module: 3668 Java lines in 75 files,
+  longest line 120 characters (`PropertyChecks.java`), largest class 160 lines (`RulePack.java`).
+- The figure at `checks-frozen` was 3286, so this module added 382 lines against the G2 budget of 260, over by
+  122. A shell count of the same kind of line gives: `SampleOutput` 75, `ConsoleReport` 71, `HtmlReport` 66,
+  `PlantedSection` 10, and 46 more in `Main`, `Counts` and `DataPaths` (268 in main code); `ConsoleReportTest`
+  64, `HtmlReportTest` 40, and 10 more in `MainUsageTest` and `CountsTest` (114 in tests).
+- A first version added 428. It was cut to 382 by reading the pack CSV files for the page instead of building
+  tables from `Row` objects, dropping the match count from the page, merging the sample test into the golden
+  test, and a few loops written as streams.
+- 332 lines are left under the cap of 4,000. G2 gives 150 to module 8 and 300 to the planted classes, the
+  scoreboard and its test, 450 in all, so 118 are missing. Not decided here, for the manager: module 8 can give
+  lines back as G2 already suggests (move the article and source tests of `RealPackTest` into `StructureTest`
+  and drop its audit test, which `TB-scope` to `TB-refund` repeat); this module could give back about 25 by
+  having part 3 of the demo run only the worked cases through `CasesCommand`, at the cost of the demo no
+  longer running the checks that spec section 11 says it runs.

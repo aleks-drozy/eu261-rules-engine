@@ -1,0 +1,29 @@
+code,name,country,lat,lon,zone
+AMS,Amsterdam Airport Schiphol,NL,52.308601,4.76389,EU_EEA_CH
+ARN,Stockholm-Arlanda Airport,SE,59.64849,17.928829,EU_EEA_CH
+ATH,Athens Eleftherios Venizelos International Airport,GR,37.936401,23.9445,EU_EEA_CH
+BCN,Josep Tarradellas Barcelona-El Prat Airport,ES,41.2971,2.07846,EU_EEA_CH
+CDG,Charles de Gaulle International Airport,FR,49.00896,2.554117,EU_EEA_CH
+CMN,Mohammed V International Airport,MA,33.3675,-7.58997,OTHER
+CPH,Copenhagen Kastrup Airport,DK,55.617900848389,12.656000137329,EU_EEA_CH
+DUB,Dublin Airport,IE,53.428713,-6.262121,EU_EEA_CH
+DXB,Dubai International Airport,AE,25.24979,55.370992,OTHER
+EDI,Edinburgh Airport,GB,55.950145,-3.372288,OTHER
+FCO,Rome-Fiumicino Leonardo da Vinci International Airport,IT,41.804532,12.251998,EU_EEA_CH
+FRA,Frankfurt Main Airport,DE,50.026706,8.55835,EU_EEA_CH
+HEL,Helsinki Vantaa Airport,FI,60.318363,24.963341,EU_EEA_CH
+IST,Istanbul Airport,TR,41.274874,28.732136,OTHER
+JFK,John F. Kennedy International Airport,US,40.639447,-73.779317,OTHER
+KEF,Keflavik International Airport,IS,63.985001,-22.6056,EU_EEA_CH
+LCA,Larnaca International Airport,CY,34.875099,33.624901,EU_EEA_CH
+LHR,London Heathrow Airport,GB,51.470748,-0.459909,OTHER
+LIS,Lisbon Humberto Delgado Airport,PT,38.7813,-9.13592,EU_EEA_CH
+MAD,Adolfo Suarez Madrid-Barajas Airport,ES,40.493407,-3.572249,EU_EEA_CH
+NRT,Narita International Airport,JP,35.76858,140.388714,OTHER
+OSL,Oslo-Gardermoen International Airport,NO,60.193901,11.1004,EU_EEA_CH
+SIN,Singapore Changi Airport,SG,1.35019,103.994003,OTHER
+TFS,Tenerife Sur Airport,ES,28.0445,-16.5725,EU_EEA_CH
+VIE,Vienna International Airport,AT,48.110298,16.5697,EU_EEA_CH
+WAW,Warsaw Chopin Airport,PL,52.165699,20.9671,EU_EEA_CH
+YYZ,Toronto Pearson International Airport,CA,43.675935,-79.629421,OTHER
+ZRH,Zurich Airport,CH,47.458056,8.548056,EU_EEA_CH

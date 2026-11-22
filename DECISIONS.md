@@ -113,3 +113,83 @@ must meet. Planted bugs, the review passes, the CI rehearsal and the cheat sheet
   are modules 7 and 8, after the freeze, and do not touch `src/main/java/rights/checks` or `cases/`.
 - The line budgets in the plan are targets. The only measured figure in it is the one printed by `counts`
   at `skeleton-green`.
+
+## Module log
+
+### M1.1 CSV reader: what it accepts and what it refuses (2026-11-22)
+
+`rights.io.Csv` is a small reader written for this repo. No CSV library is used.
+
+- A field may be wrapped in double quotes so it can hold a comma. A quote inside a quoted field is written twice.
+- A field cannot run over two lines. That keeps the rule "row N of the data is line N plus 1 of the file" true,
+  so every error can name the line to fix.
+- Nothing is trimmed and no line is skipped. A blank line is a ragged row and is refused.
+- Refused with the file and line: a row with the wrong number of fields, a quoted field that is not closed, text
+  after a closing quote, a quote in the middle of an unquoted field, a repeated or empty column name, and a
+  byte order mark at the start of the file.
+- Refused with the file only: a missing file, an empty file, a file that is not valid UTF-8.
+- A file with a header and no rows is allowed and gives an empty list.
+- Paths in messages use forward slashes on every operating system.
+
+### M1.2 Public additions beyond the build plan (2026-11-22)
+
+- `rights.io.CsvRow` and `Csv.rows(Path)`. A `CsvRow` is one data row with its file and line number, and it reads
+  a cell as text, a whole number, a number, `Y` or `N`, a timestamp or an enum value. A bad cell throws
+  `CsvException` naming the file, the line, the column and the value. The airport loader and the case loader
+  use it, and the rule pack loader can use it too, so that code is written once.
+- `Csv.shown(Path)`: the path as printed, with forward slashes.
+- `CaseRow.matches(Outcome)`: compares in-scope, amount, care and refund. Distance and trail are not compared.
+  This is the one place that holds the rule "the expected outcome has distance 0 and an empty trail".
+- Enum cells are read with a plain loop over `values()`. No `Class` object is passed around.
+- `AirportTable.with(Airport)` refuses a code that is already in the table, so an existing airport cannot be
+  replaced by accident. `AirportTable.get` throws `IllegalArgumentException` for an unknown code.
+- `AirportTable.load` also refuses a repeated code and a latitude or longitude outside the possible range.
+- `DataPaths` holds two constants so far: the airport file and the case file. Each later module adds the
+  constant for a data file when it adds the code that opens it. `cases/cases.csv` does not exist until the
+  case pack is written, so a test over `DataPaths.all()` belongs after that.
+
+### M1.3 Case rows are checked for shape when they are loaded (2026-11-22)
+
+`CaseFile.load` refuses a row whose filled and empty cells do not fit its event type: a `DELAY` row needs both
+actual times and has no notice and no re-routing times, a `CANCELLATION` row needs a notice of 0 or more days and
+has no actual times, and the two re-routing times are filled together or not at all. A repeated case id is
+refused. The loader does not check airport codes against the airport table and does not judge any answer.
+
+### M1.4 Airport data (2026-11-22)
+
+- The data file was downloaded once to `C:\scratch\eu261-airports\` (HTTP 200, 12,762,265 bytes, SHA-256
+  `60259f22797bf86a11e7ad2e074a91c97cf0e9b5e3ae899f4796ecc15a96e1ee`). The licence page in the data repository
+  was opened the same day (HTTP 200). Both addresses are in `airports/AIRPORTS_SOURCE.md`.
+- The main site of the data project was not opened. The note about its certificate in `AIRPORTS_SOURCE.md`
+  repeats what the build brief records. It was not re-tested here.
+- 28 rows were copied by a script kept outside the repo. `wc -l airports/airports.csv` prints 29, the header
+  included. No coordinate was typed.
+- Four names held a character outside ASCII and were changed by one-for-one replacement. The changes are listed
+  in `AIRPORTS_SOURCE.md`. This is a deviation from "copied": the names of FCO, IST, MAD and ZRH are not
+  byte-for-byte the source names. Codes, country codes and coordinates are.
+- The zone column follows a list of 31 country codes. The builder wrote that list from general knowledge and
+  did not check it against an official list. `AirportTableTest` checks that the file agrees with the list.
+- The pair asked for with both ends in the zone and a long distance is covered twice (Helsinki with Tenerife
+  South, Dublin with Larnaca). A scratch calculation over the copied rows put both well past the upper limit
+  of the middle band in the build brief and put Dublin to Madrid inside the shortest band. No distance from that
+  scratch run is written into the repo. The engine's own figure comes later.
+
+### M1.5 The case brief and its date window (2026-11-22)
+
+- `docs/CASE_FORMAT.md` is the whole brief for the case author. It gives the file format, the coverage list and
+  twelve open questions. It holds no limit and no amount from the regulation. The one figure in it is the
+  departure delay window of 90 to 119 minutes that the what-if demo needs, and it is labelled as not coming
+  from the regulation.
+- Scheduled departures must fall between 2025-01-01 and 2026-06-30. Every flight is then in the past on the
+  build date, and the window ends more than a year before the application date that the build brief gives for
+  the amending regulation. That date is confirmed at source by a later module, not here.
+- The brief tells the author to avoid days on which an airport changes its clocks and to leave
+  `distance_km_override` empty. Clock changes and injected distances are the job of the checks, not the cases.
+
+### M1.6 Size after this module (2026-11-22)
+
+`java src\main\java\rights\Main.java counts` printed, after this module: 901 Java lines in 23 files, longest
+line 119 characters, largest class 103 lines (`Csv.java`). The figure at `skeleton-green` was 291, so this
+module added 610 lines against a budget of 400. A shell count of the same kind of line gives 258 for the three
+test classes and 63 for `CsvRow`,
+which the rule pack loader does not have to write again.

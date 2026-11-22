@@ -1585,7 +1585,7 @@ wrote the planted bugs.
 ## Review findings 2026-11-22
 
 Three review passes (code and security, honesty, adversarial) reported 29 findings on the repo at `bd6357c`. They
-were fixed by the senior engineer step of the build, in one commit after this log. Each finding is listed below
+were fixed by the senior engineer step of the build, in commit `90494b3`, which also added this entry. Each finding is listed below
 with what was done. R1 to R12 are code and security, R13 to R25 honesty, R26 to R29 adversarial. "Fixed" means
 changed and, for a behaviour bug, a regression test added that fails on the old code.
 

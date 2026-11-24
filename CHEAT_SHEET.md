@@ -556,8 +556,8 @@ complaint statistic. None of those comes from a check this repo runs.
   commit's Co-Authored-By line names the AI model. The README says so (`DECISIONS.md` R17).
 - **"The cases and the engine both came from AI on one night. What does a match show?"** That two AI-written
   things, each made from the same public text, agree. It is weaker than planned: the case author had read the
-  build spec's own reading of the rules first. It is not a lawyer's check, and the second check did not
-  complete.
+  build spec's own reading of the rules first. It is not a lawyer's check. A second AI agent later agreed on
+  66 of the 70 (story 3), but that is a record, not a check this repo runs.
 - **"Your CV says property-based testing. Is this that?"** No. These are seeded random loops with a fixed seed
   and a printed failing case. There is no shrinking and no generator library. A library such as jqwik would add
   both.

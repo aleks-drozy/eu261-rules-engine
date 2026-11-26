@@ -2035,3 +2035,19 @@ last. Written by the AI agent that ran the step.
   (PUB6). Also whether the history is rewritten before any push: the build plan is still in it and in the tags
   `checks-frozen`, `planted-registered` and `round1`, and the cheat sheet, the old drill message and the wording
   PUB3 changed are still in the history.
+
+### PUB8. Review fix to PUB3 and PUB7 (2026-11-26)
+
+- A review of this pass found that PUB3 quoted what the publish wording check matched, while its first bullet says
+  the patterns were never written into the repo. Since `e17a99f`, PUB3 says only that every other match is an
+  ordinary word in its context and is left as it is, and PUB7 refers to PUB3 the same way. Only `DECISIONS.md`
+  changed. The earlier PUB3 text stays in the git history, from `afe42e2` to `c29e3c0`.
+- At `c29e3c0` and again at `e17a99f`, with free memory read before each run:
+  - `.\mvnw.cmd -B "-DargLine=-Xmx512m" verify` with `MAVEN_OPTS` `-Xmx512m`: BUILD SUCCESS, `Tests run: 237,
+    Failures: 0, Errors: 0, Skipped: 1`. `StructureTest` and `ReadmeDriftTest` passed.
+  - `java src\main\java\rights\Main.java counts`: the same bytes at both commits (`cmp`), 3999 Java lines in 84
+    files.
+  - `.\demo.cmd`: exit 0 with 51 lines. Its output and `report/index.html` are the same bytes at both commits
+    (`cmp`).
+- After the runs the tree was clean, `git remote -v` printed nothing, and the four local tags point where they did
+  before the pass.

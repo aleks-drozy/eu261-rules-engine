@@ -2015,3 +2015,25 @@ last. Written by the AI agent that ran the step.
   and one added sentence with the 2026-11-26 figures, the open programs and the new file. No test reads that
   list.
 - Not done: a re-time on an idle machine. No program was closed for these runs.
+
+### PUB7. Checks after the pass (2026-11-26)
+
+- At `92c13f7`, with free memory read before each run. The build waited two minutes, because the first reading
+  was 1438 MB, under the floor of 1,536 MB; every run started at or above it.
+  - `.\mvnw.cmd -B "-DargLine=-Xmx512m" verify` with `MAVEN_OPTS` `-Xmx512m`: BUILD SUCCESS, `Tests run: 237,
+    Failures: 0, Errors: 0, Skipped: 1`, the same as before the pass. `StructureTest` and `ReadmeDriftTest`
+    passed.
+  - `java src\main\java\rights\Main.java counts`: the same bytes as before the pass (`fc /b`), so still 3999 Java
+    lines in 84 files.
+  - `.\demo.cmd`: exit 0 with 51 lines. Its output and `report/index.html` are the same bytes as before the pass
+    (`fc /b`).
+- After the runs `git status --short` printed nothing (`report/` and `target/` are ignored), `git remote -v`
+  printed nothing, and the four local tags point where they did before the pass.
+- No tracked file has a byte at or above 128, so none has an en or em dash. The publish wording check, run again
+  over every tracked file, finds only the ordinary words PUB3 lists and the file names that PUB1 and PUB2 record.
+- The commit that adds this entry changes `DECISIONS.md` only.
+- Left for Alex, as before: the README role line and the lead-in that marks it a draft, the "What this shows"
+  list, the author field (R17), when the workflow first runs, and a re-time of the demo on an idle machine
+  (PUB6). Also whether the history is rewritten before any push: the build plan is still in it and in the tags
+  `checks-frozen`, `planted-registered` and `round1`, and the cheat sheet, the old drill message and the wording
+  PUB3 changed are still in the history.

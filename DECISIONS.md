@@ -95,8 +95,9 @@ counter together. The bare skeleton, before the counter, is the first commit in 
 
 ### G1. Build plan and three calls made in it (2026-11-22)
 
-The module plan is `docs/BUILD_PLAN.md`: eight modules, M1 to M8, each mapped to the acceptance criteria it
-must meet. Planted bugs, the review passes, the CI rehearsal and the cheat sheet are left to their own teams.
+The module plan is the build plan, kept outside this repo: eight modules, M1 to M8, each mapped to the
+acceptance criteria it must meet. Planted bugs, the review passes, the CI rehearsal and the cheat sheet are left
+to their own teams.
 
 - The worked case pack is module 2, straight after the data types, the CSV reader and the airport file.
   Reason: at that point the repo and its git history hold no rule file, no engine and no check, so the case
@@ -178,8 +179,8 @@ must meet. Planted bugs, the review passes, the CI rehearsal and the cheat sheet
   no margin and the cut order has nothing left in it. A team whose work would pass the cap stops and reports to
   the manager. It does not cut a never-cut item, and it does not remove another test without a manager
   decision logged here.
-- `docs/BUILD_PLAN.md` gets a short note under the gate and in modules 7 and 8 pointing here. Their text is
-  otherwise left as written, so where it and this entry differ, this entry wins.
+- The build plan, kept outside this repo, gets a short note under the gate and in modules 7 and 8 pointing here.
+  Their text is otherwise left as written, so where it and this entry differ, this entry wins.
 - The planted-bug work that follows needs a separate agent under the separation procedure of spec section 8.
   This gate did not start one.
 
@@ -549,8 +550,8 @@ Test-Path C:\scratch\eu261-case-author\rules
   `.mvn/wrapper`, `airports`, `docs`, `tools`. Files at the top: `.gitattributes`, `.gitignore`, `DECISIONS.md`,
   `LICENSE`, `demo.cmd`, `demo.sh`, `mvnw`, `mvnw.cmd`, `pom.xml`. Files below: `.github/workflows/ci.yml`,
   `.mvn/wrapper/maven-wrapper.properties`, `airports/AIRPORTS_SOURCE.md`, `airports/airports.csv`,
-  `docs/BUILD_PLAN.md`, `docs/CASE_FORMAT.md`, `tools/JavaCheck.java`. No `src`, no `.git`, no `rules`, no
-  `cases`.
+  the build plan (in the repo then, kept outside it since the publish-readiness pass), `docs/CASE_FORMAT.md`,
+  `tools/JavaCheck.java`. No `src`, no `.git`, no `rules`, no `cases`.
 - Three folders were then added inside the copy by the case author: `sources` (the four saved pages and their
   plain text), `work` (three Python scripts) and `cases` (the two delivered files).
 - `cases/cases.csv` and `cases/CASES_NOTES.md` were copied back with `cp`. `sha256sum` printed the same value
@@ -571,10 +572,11 @@ did not happen. This entry says what happened instead, so that no later file cla
 - The build rules say to record a deviation and carry on, and the spec lists the case pack among the things
   that are never cut. So the AI agent that ran this module wrote the cases itself.
 - What that agent had read before it wrote them: the whole build spec, including its section 5 (the default
-  reading of the rules: limits, amounts, the table rules and the interpretation list), `docs/BUILD_PLAN.md`,
-  `docs/CASE_FORMAT.md`, this file, `airports/airports.csv`, the loader classes in `src/main/java/rights/io`
-  with the model records, and the brief and draft test left in `C:\scratch\eu261-m2-handoff` by the earlier
-  start. The code holds no rule content. The spec does.
+  reading of the rules: limits, amounts, the table rules and the interpretation list), the build plan (in the
+  repo then, kept outside it since the publish-readiness pass), `docs/CASE_FORMAT.md`, this file,
+  `airports/airports.csv`, the loader classes in `src/main/java/rights/io` with the model records, and the brief
+  and draft test left in `C:\scratch\eu261-m2-handoff` by the earlier start. The code holds no rule content. The
+  spec does.
 - What it did after the copy was made: it worked in the copy, fetched the four pages named in
   `cases/CASES_NOTES.md` with `curl` (HTTP 200 each, no certificate option), turned them into plain text, and
   read the recitals and Articles 1 to 9 of the regulation, paragraphs 40 to 42 and 56 to 73 of the first
@@ -1415,8 +1417,9 @@ Get-ChildItem -Recurse -Directory -Name C:\scratch\eu261-planted-author
   still name checks by id and give the count per technique. The author read G1 to G3 and M8.4 of this file and
   not the M6 entries.
 - Read in the original folder before the copy existed: `git status`, `git log --oneline`, `git tag -l`, the top
-  level listing, the first 200 lines of `docs/BUILD_PLAN.md` and the headings of this file. The last two are
-  also in the copy. Nothing under `src/test`, `src/main/java/rights/checks` or `cases` was opened at any point.
+  level listing, the first 200 lines of the build plan (in the repo then, kept outside it since the
+  publish-readiness pass) and the headings of this file. The last two are also in the copy. Nothing under
+  `src/test`, `src/main/java/rights/checks` or `cases` was opened at any point.
 - Read in the copy while authoring: the `engine`, `rules`, `io` and `model` sources,
   `report/PlantedSection.java`, `report/Counts.java`, `report/LineCounter.java`, and the five CSV files of
   `rules/eu261-2004`.
@@ -1820,8 +1823,9 @@ last. Written by the AI agent that ran the step.
 ### DOC1. README first screen and the cheat sheet (2026-11-22)
 
 - Read first: the plan (sections d and e), the spec (sections 12, 13 and 15), this file in full where it bears on
-  the docs, `docs/BUILD_PLAN.md` by its headings, `cases/CASES_NOTES.md`, the core walk classes and the checks.
-  The working tree was clean at `f7fa84b`, so no half-finished work from an earlier run was found.
+  the docs, the build plan (in the repo then, kept outside it since the publish-readiness pass) by its headings,
+  `cases/CASES_NOTES.md`, the core walk classes and the checks. The working tree was clean at `f7fa84b`, so no
+  half-finished work from an earlier run was found.
 - Run at `f7fa84b` before any change: `./demo.sh`, and `counts`, `sample`, `audit`, `cases`, `scoreboard` and
   `check --case C001 --explain`, each exit 0. The `sample` output equals the README sample block. In Git Bash,
   `./mvnw -B verify`: 237 tests, 0 failures, 0 errors, 1 skipped, BUILD SUCCESS.
@@ -1872,3 +1876,38 @@ last. Written by the AI agent that ran the step.
   confirmed" point.
 - Limits: both agents worked from the same saved pages, so a fault in those copies would be shared. Neither is a
   lawyer.
+
+## Publish-readiness pass (2026-11-26)
+
+- Run by an AI agent that wrote no module of this repo. The pass builds nothing new: it takes out of the repo what
+  points at the build's private notes, hardens the workflow file and settles the findings left open for it, with no
+  behaviour change. Nothing was pushed, no remote was added, no tag was moved and no history was rewritten.
+- Plan step and rule numbers such as "the plan, section (d) step 1", "Step 7 of section (d) of the plan", "plan
+  rule 13" and "plan rule 20", and "the plan" or "the module plan", refer to the run plan and the module build
+  plan, both kept outside this repo. The build spec, cited by section number throughout this file, is kept outside
+  this repo too.
+- Before any edit, at `1e2417b`: `.\mvnw.cmd -B "-DargLine=-Xmx512m" verify` with `MAVEN_OPTS` `-Xmx512m` gave BUILD
+  SUCCESS, `Tests run: 237, Failures: 0, Errors: 0, Skipped: 1`; `java src\main\java\rights\Main.java counts` gave
+  3999 Java lines in 84 files (cap 4000); `.\demo.cmd` exited 0 with 51 lines, and its output and
+  `report/index.html` were saved outside the repo for the comparison at the end. The counts command is run
+  directly, because `demo.cmd` passes `demo` before any argument it is given.
+
+### PUB1. The build plan is kept outside the repo (2026-11-26)
+
+- `docs/BUILD_PLAN.md`, the module plan the build manager wrote (G1), was copied to a private store outside this
+  repo from the committed blob (`git show HEAD:docs/BUILD_PLAN.md` at `1e2417b`), with a header added above the
+  copied text. `cmp` of the copied part against the blob found no difference. The file was then removed with
+  `git rm`; `docs/` keeps `CASE_FORMAT.md`. The plan stays in the git history and in the local tags
+  `checks-frozen`, `planted-registered` and `round1`; whether that history is rewritten before any push is for Alex
+  to decide.
+- Every reference to it was changed, 6 in this file and 1 in `docs/CASE_FORMAT.md`:
+  1. G1, which says what the module plan is, and the G2 bullet on the note the plan got at the gate, now name the
+     build plan, kept outside this repo.
+  2. M2.1 (the listing of the case author's copy), M2.2 (what the case author had read), P1 (what the planted-bug
+     author read before the copy) and DOC1 (what the docs step read) record what was in a folder or was read at
+     the time. Each now says "the build plan (in the repo then, kept outside it since the publish-readiness pass)",
+     so the separation records keep their meaning. Only those sentences were rewrapped.
+  3. Section 6 of `docs/CASE_FORMAT.md` says the date window is fixed by the build plan, kept outside this repo.
+     Only that sentence was rewrapped. No code reads the file; `CaseFile` and `CsvRow` cite it in comments.
+- The README, the evidence files and the code never named the file. The other mentions of "the build plan" or
+  "the plan" in this file name no path and are covered by the second bullet of this section.

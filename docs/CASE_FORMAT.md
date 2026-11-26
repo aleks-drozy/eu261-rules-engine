@@ -118,8 +118,8 @@ C002,CANCELLATION,CDG,AMS,Y,2026-04-21T18:00+02:00,,2026-04-21T19:15+02:00,,4,20
 ## 6. Dates
 
 Every `sched_dep` falls between 2025-01-01 and 2026-06-30, both included. A late arrival or a replacement
-flight may run a few days past the end. The window is fixed by the build plan so that every flight lies in the
-past on the build date, 2026-11-22. Do not use a date outside it.
+flight may run a few days past the end. The window is fixed by the build plan, kept outside this repo, so that
+every flight lies in the past on the build date, 2026-11-22. Do not use a date outside it.
 
 ## 7. Labelling
 

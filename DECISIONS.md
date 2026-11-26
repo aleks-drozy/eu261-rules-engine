@@ -1952,10 +1952,7 @@ last. Written by the AI agent that ran the step.
      says "a practice question".
   3. SO1 listed the folders the second agent was told not to open, and named the private notes store by its kind.
      It now says "no private notes". What the agent was told is otherwise as recorded.
-- Every other match is an ordinary word and is left as it is. "applied" and "apply" mean a cut order or a test put
-  into effect ("the cut order applied", "the give-back list of G3 was applied"), or the regulation applying to a
-  flight; "application date" is the date from which Regulation (EU) 2026/2202 applies. "plan" is the build plan
-  or the run plan, kept outside this repo (see the top of this section).
+- Every other match is an ordinary word in its context and is left as it is.
 - A company-name check over every tracked file found no airline, claims company or other company name. The names
   that are the subject of the work stay: EUR-Lex, the Official Journal, the Sturgeon and Nelson rulings, and the
   OurAirports data file.
@@ -2030,7 +2027,8 @@ last. Written by the AI agent that ran the step.
 - After the runs `git status --short` printed nothing (`report/` and `target/` are ignored), `git remote -v`
   printed nothing, and the four local tags point where they did before the pass.
 - No tracked file has a byte at or above 128, so none has an en or em dash. The publish wording check, run again
-  over every tracked file, finds only the ordinary words PUB3 lists and the file names that PUB1 and PUB2 record.
+  over every tracked file, finds only ordinary words in their context, as PUB3 says, and the file names that PUB1
+  and PUB2 record.
 - The commit that adds this entry changes `DECISIONS.md` only.
 - Left for Alex, as before: the README role line and the lead-in that marks it a draft, the "What this shows"
   list, the author field (R17), when the workflow first runs, and a re-time of the demo on an idle machine

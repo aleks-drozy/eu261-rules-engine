@@ -1999,3 +1999,19 @@ last. Written by the AI agent that ran the step.
   nothing. The newer majors are still not chosen, for B4's reason: their inputs were not read at source. Moving
   to them is left to whoever first runs the workflow.
 - The workflow has still not run, and nothing in this repo may say it has. README "CI" still says "not yet run".
+
+### PUB6. The demo timed again (2026-11-26)
+
+- The demo was timed again in a fresh clone at `a9f2453`, with free memory read before each run: the first run,
+  then the median of the next three, beside a one-line Java baseline timed three times. The figures, the
+  commands and the machine's state are in the new file `evidence/timings-2026-11-26.txt`. `evidence/timings.txt`
+  is unchanged.
+- First run 10.3 s, then a median of 11.3 s over the next three. The baseline's median was 0.9 s. Every run
+  exited 0 and printed the same 51 lines as the demo before this pass.
+- The machine was not idle: other programs were open, and the processor load read just after the runs was 18
+  percent. So this is not the idle-machine figure that was wanted, and the runs do not show how much of the gap
+  to the 6.8 to 7.2 s of 2026-11-22 comes from that load.
+- The median is outside 6.8 to 7.2 s, so README "How to run" now gives both: the 2026-11-22 figures as before,
+  and one added sentence with the 2026-11-26 figures, the open programs and the new file. No test reads that
+  list.
+- Not done: a re-time on an idle machine. No program was closed for these runs.

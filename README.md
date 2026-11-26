@@ -71,7 +71,8 @@ Full test run:
 Measured times, from `evidence/timings.txt`, in a fresh clone on Windows 11 with JDK 26.0.1, timed with
 `Measure-Command` and rounded here to one decimal place:
 
-- Demo: 6.8, 7.1 and 7.2 seconds over three runs.
+- Demo: 6.8, 7.1 and 7.2 seconds over three runs. Timed again on 2026-11-26 with other programs open: 10.3
+  seconds for the first run, then a median of 11.3 seconds over the next three (`evidence/timings-2026-11-26.txt`).
 - Full test run with an empty Maven repository folder (`"-Dmaven.repo.local=..."`): 37.9 seconds. Maven itself
   was already downloaded. With an empty wrapper folder as well, so that Maven was downloaded too: 39.8 seconds.
 - Full test run with a warm cache: green five times in a row, 16.5 to 20.6 seconds each.

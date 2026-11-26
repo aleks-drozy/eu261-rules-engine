@@ -1,0 +1,48 @@
+Timings: eu261-rules-engine, the demo timed again on 2026-11-26
+
+Measured on 2026-11-26 by the AI agent that ran the publish-readiness pass. Written by an editor as ASCII,
+not by shell redirection. Every figure below was printed by a command run in a fresh clone of this repo.
+Nothing here comes from a plan or a spec. evidence/timings.txt, measured on 2026-11-22, is left as it was.
+
+Protocol
+- The demo is timed four times: the first run, then the median of the next three.
+- A one-line Java program is timed three times in the same session as a baseline for starting a JVM.
+- Free memory is read just before each timed run.
+
+Setup
+- Clone: git clone of this repo into C:\scratch\round4-eu261-rules-engine-retime\clone, at commit a9f2453.
+  No report folder before run 1.
+- Machine: Microsoft Windows 11 Home 10.0.26200, 16 logical processors, 7,530 MB of memory, Windows
+  PowerShell 5.1.26100.9818, git 2.54.0.windows.1, core.autocrlf true.
+- Java: java -version printed java version "26.0.1" 2026-04-21.
+- Timer: PowerShell Measure-Command, TotalSeconds as printed. These are wall clock seconds and include
+  starting the JVM.
+- Free memory: (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024, rounded to whole MB.
+- Load: the machine was not idle. Other programs were open, a chat client among them, and the processor
+  load read just after the runs (Win32_Processor LoadPercentage) was 18 percent.
+
+Demo: .\demo.cmd in the clone root
+- Command: Measure-Command { $global:o = & .\demo.cmd }, then $LASTEXITCODE and the captured lines.
+- run 1 (first): 10.2750168 s, exit 0, free memory 1906 MB before the run
+- run 2: 12.4424133 s, exit 0, free memory 1903 MB before the run
+- run 3: 10.8672628 s, exit 0, free memory 1895 MB before the run
+- run 4: 11.312112 s, exit 0, free memory 1848 MB before the run
+- Median of runs 2 to 4: 11.312112 s.
+- Each run printed 51 lines, and the last line was report/index.html. Each run's output was the same, line
+  for line, as the demo output saved before the publish-readiness pass at commit 1e2417b.
+
+Baseline: java Hello.java, a program that prints one line, in a folder outside the clone
+- Command: Measure-Command { $global:o = & java Hello.java }
+- run 1: 1.2173575 s, exit 0, free memory 1865 MB before the run
+- run 2: 0.9173059 s, exit 0, free memory 1848 MB before the run
+- run 3: 0.8648226 s, exit 0, free memory 1843 MB before the run
+- Median: 0.9173059 s.
+
+Reading
+- The median of 11.3 s is above the 6.8 to 7.2 s of evidence/timings.txt. The load named under Setup may
+  account for part of the gap; these runs do not separate the causes. This is not a figure for an idle
+  machine.
+
+Not covered by these runs
+- The GitHub Actions workflow in .github/workflows/ci.yml has not been run. No figure here is from CI.
+- The Ubuntu leg of the workflow and Temurin 25. Every run above was on Windows with JDK 26.0.1.

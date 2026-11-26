@@ -244,4 +244,3 @@ A local rehearsal built a fresh clone on Windows, in PowerShell and in Git Bash,
 - Airports: codes, names and coordinates copied from the OurAirports data file (the Unlicense). The address,
   the date and the number of rows are in `airports/AIRPORTS_SOURCE.md`.
 - Reading choices and build decisions: `DECISIONS.md`. Notes on the worked cases: `cases/CASES_NOTES.md`.
-- A plain-English guide to the project, its glossary and its open questions: `CHEAT_SHEET.md`.

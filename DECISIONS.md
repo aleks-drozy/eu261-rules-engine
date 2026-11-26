@@ -224,10 +224,11 @@ to their own teams.
   - Criteria 11 and 13 (what-if, trace): cut at G2 and not restored. The 147 lines left are needed above.
   - `demo --open`: not run, because it opens a browser on this machine and nobody is at it. Only its argument
     handling is tested. Left as it is.
-  - Status statement, criterion 23: in `rules/eu261-2004/PACK.md` and `README.md`. `CHEAT_SHEET.md` is written
+  - Status statement, criterion 23: in `rules/eu261-2004/PACK.md` and `README.md`. The cheat sheet is written
     last by its own team. The what-if pack's `PACK.md` was cut at G2, so criterion 23 can show at most three of
     its four files.
-  - `CHEAT_SHEET.md` (criterion 19, and its part of 23 and 24): its own team, last, from the finished code.
+  - The cheat sheet (criterion 19, and its part of 23 and 24): its own team, last, from the finished code. It was
+    in the repo from DOC1 and is kept outside it since the publish-readiness pass.
   - Measured times in the README: the CI rehearsal team, from `evidence/timings.txt`. The README keeps "not run
     yet" until then.
   - Module 4's open points (the `GreatCircle` class, the engine's distances for C021, C022 and C056) were done
@@ -1713,8 +1714,9 @@ assertion that can fail:
   status of the check.
 - R24 (minor), `PACK.md` said the tables never use raw numbers, but `compensation.csv` holds the amounts.
   Reworded as the finding gave, without "never".
-- R25 (minor), `CHEAT_SHEET.md` does not exist, so criteria 19, 23 and 24 cannot pass. Not done in this step: it
-  belongs to the cheat-sheet team, written last from the finished code. Open.
+- R25 (minor), the cheat sheet does not exist, so criteria 19, 23 and 24 cannot pass. Not done in this step: it
+  belongs to the cheat-sheet team, written last from the finished code. Open. (Closed at DOC1; the cheat sheet is
+  kept outside this repo since the publish-readiness pass.)
 
 ### Adversarial
 
@@ -1833,16 +1835,18 @@ last. Written by the AI agent that ran the step.
   what it shows, the one demo command); the role line put on one line with its words unchanged; `scoreboard`
   and `audit --pack` added to the command table, as `Main` has them; the demo description names the round 1
   lines it prints; the sentence of spec section 12 item 9 now reads "These are 22 hand-planted bugs"; a pointer
-  to `CHEAT_SHEET.md`. No other figure was added. The step's brief asked for "what it proves"; the first screen
-  says "What it shows", because spec section 15 does not allow "proves".
-- `CHEAT_SHEET.md`, to the outline of spec section 13, with a glossary, a table of numbers with the command for
-  each, and a list of what the engine does not do, as the step's brief asked. Deviations:
+  to the cheat sheet (removed again in the publish-readiness pass). No other figure was added. The step's brief
+  asked for "what it proves"; the first screen says "What it shows", because spec section 15 does not allow
+  "proves".
+- The cheat sheet (in the repo then, kept outside it since the publish-readiness pass), to the outline of spec
+  section 13, with a glossary, a table of numbers with the command for each, and a list of what the engine does
+  not do, as the step's brief asked. Deviations:
   - Spec section 13 names a third story about a rule change with the what-if command. That command was cut at
     G2, so the story cannot be told as written. The third story is how the case pack was written and
     second-checked, and the restarts of the build, as the step's brief asked. Rule change is covered as an
     interview question and in drill 2.
-  - The status statement is now in three of the four files criterion 23 names: `README.md`, `CHEAT_SHEET.md`
-    and `rules/eu261-2004/PACK.md`. The fourth, the what-if pack's `PACK.md`, was cut at G2.
+  - The status statement is now in three of the four files criterion 23 names: `README.md`, the cheat sheet and
+    `rules/eu261-2004/PACK.md`. The fourth, the what-if pack's `PACK.md`, was cut at G2.
   - The JUnit count is quoted in the cheat sheet with its command. It is not in the README (plan rule 20).
   - The drills say plainly that any drill adding Java passes the 4,000 line cap, and that drills 2 and 3 change
     the frozen checks, so they are to be done on a practice branch.
@@ -1851,7 +1855,7 @@ last. Written by the AI agent that ran the step.
   the same split and the same four case ids as G3. The cheat sheet labels it as a record and not as evidence.
 - The cause of the stop that led to the restarts (a usage limit) is taken from the brief for this step. The
   repo records only the earlier starts of modules 2 and 4 and the gap in commit times.
-- R25 of the review findings is closed: `CHEAT_SHEET.md` exists, so criteria 19, 23 and 24 can be checked.
+- R25 of the review findings is closed: the cheat sheet exists, so criteria 19, 23 and 24 can be checked.
 
 ### SO1. The second opinion: where the answer files came from, and the result (2026-11-22, after acceptance)
 
@@ -1871,9 +1875,9 @@ last. Written by the AI agent that ran the step.
   not Member States, because the EEA Agreement and the EU-Swiss agreement are not among its sources, and lists the
   answers it would give under the other reading. Those equal the pack's four rows cell for cell.
 - Decision: keep the pack's answers. The disagreement is recorded in `cases/CASES_NOTES.md` under Disagreements,
-  and `README.md` and `CHEAT_SHEET.md` name the EEA and Swiss extension as the one scoping assumption. No case,
-  rule row or Java line changed. G3's text is left as it was written, and this entry supersedes its "could not be
-  confirmed" point.
+  and `README.md` and the cheat sheet (kept outside this repo since the publish-readiness pass) name the EEA and
+  Swiss extension as the one scoping assumption. No case, rule row or Java line changed. G3's text is left as it
+  was written, and this entry supersedes its "could not be confirmed" point.
 - Limits: both agents worked from the same saved pages, so a fault in those copies would be shared. Neither is a
   lawyer.
 
@@ -1911,3 +1915,27 @@ last. Written by the AI agent that ran the step.
      Only that sentence was rewrapped. No code reads the file; `CaseFile` and `CsvRow` cite it in comments.
 - The README, the evidence files and the code never named the file. The other mentions of "the build plan" or
   "the plan" in this file name no path and are covered by the second bullet of this section.
+
+### PUB2. The cheat sheet is kept outside the repo (2026-11-26)
+
+- `CHEAT_SHEET.md`, the study notes the docs step wrote last (DOC1), was copied to the same private store from the
+  committed blob (`git show HEAD:CHEAT_SHEET.md` at `1e2417b`), with a header added above the copied text. `cmp`
+  of the copied part against the blob found no difference. The file was then removed with `git rm`. It is in no
+  tag, because it was written after `round1`, and it stays in the git history.
+- README "Licence and sources" lost its last line, which pointed readers at the cheat sheet. No other README line
+  named it, and no test reads that section.
+- In this file, each of the 8 places that named `CHEAT_SHEET.md` now says "the cheat sheet":
+  1. G3, two items left to the cheat-sheet team. The second now adds that it was in the repo from DOC1 and is kept
+     outside it since this pass.
+  2. R25, the finding that the cheat sheet did not exist yet. It now adds, in brackets, that DOC1 closed it and
+     that the cheat sheet is kept outside this repo since this pass.
+  3. DOC1, four places: the README pointer (now marked as removed again in this pass), the bullet on how the
+     cheat sheet was written (in the repo then, kept outside it since this pass), the status statement bullet and
+     the closing line on R25.
+  4. SO1, the files that name the EEA and Swiss extension. It now says the cheat sheet is kept outside this repo
+     since this pass.
+- Criterion 23 of the spec asks for the status statement in four files. DOC1 found it in three: `README.md`, the
+  cheat sheet and `rules/eu261-2004/PACK.md`. Since this pass two of them are in the repo, and the cheat sheet
+  keeps its copy outside it. Criterion 19, that the cheat sheet exists, is met outside the repo only.
+- The `@Disabled` text that named the cheat sheet is PUB4. The other mentions of "the cheat sheet" in this file
+  name no path: they record who was to write it, when it was written and what it says.

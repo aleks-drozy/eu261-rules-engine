@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class DeniedBoardingStubTest {
 
     @Test
-    @Disabled("Left for Alex to write by hand: Article 4 denied boarding. See CHEAT_SHEET.md, drill 1.")
+    @Disabled("A practice exercise left unimplemented on purpose.")
     void deniedBoarding() {
         // Case 1: Dublin to Madrid, a SHORT band flight. The passenger has a confirmed reservation, presents on
         // time and is refused boarding against their will because the flight is overbooked. Expected: Art 4(3)

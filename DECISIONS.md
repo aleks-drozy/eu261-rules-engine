@@ -1961,3 +1961,16 @@ last. Written by the AI agent that ran the step.
   OurAirports data file.
 - Kept, with Alex to decide: the README role line and the lead-in above it that marks it a draft, and the "What
   this shows" list on the first screen.
+
+### PUB4. The drill test message names no missing file (2026-11-26)
+
+- The `@Disabled` text of `DeniedBoardingStubTest`, the one skipped test, named Alex and pointed readers at drill 1
+  of the cheat sheet, which is not in the repo (PUB2). Only the string literal changed, to "A practice exercise
+  left unimplemented on purpose.". It stays on line 14, so no counted line was added or removed. No other change:
+  the Javadoc above it and the three cases in its comments are as they were.
+- M6.7 says the test has the exact `@Disabled` text of spec section 11. That was true when it was written and is
+  left as recorded; since this pass the text is the one above. The README Limits line ("left to be written by
+  hand") still holds.
+- `java src\main\java\rights\Main.java counts` after the edit printed the same bytes as before the pass (`fc /b`):
+  3999 Java lines in 84 files, longest line 120 characters, largest class 158 lines, so the README numbers block
+  and its drift test still hold. Free memory was read before the run.

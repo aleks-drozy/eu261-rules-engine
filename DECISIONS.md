@@ -1698,8 +1698,8 @@ assertion that can fail:
   every hash, including the `checks-frozen` hash written in `evidence/round1.txt`, and break the tag order. The
   README Role section now says commits are recorded under the machine owner's git identity and that the
   Co-Authored-By line names the AI model. The commit for these fixes uses the same repo settings; no git config
-  was changed. For the morning report: Alex decides before any push. For projects 2 and 3 the orchestrator can
-  set a repo-local agent identity before the first commit.
+  was changed. Left for Alex to decide before any push. A later build can set a repo-local agent identity before
+  its first commit.
 - R18 (minor), "Each prediction held" with no qualifier. Replaced: the predictions were written by the checks
   owner after reading the frozen checks and the bug descriptions, so they test that reading. "All 22 held" was
   checked here by a short script over `evidence/round1.txt`: 22 of 22.
@@ -1843,8 +1843,8 @@ last. Written by the AI agent that ran the step.
   not do, as the step's brief asked. Deviations:
   - Spec section 13 names a third story about a rule change with the what-if command. That command was cut at
     G2, so the story cannot be told as written. The third story is how the case pack was written and
-    second-checked, and the restarts of the build, as the step's brief asked. Rule change is covered as an
-    interview question and in drill 2.
+    second-checked, and the restarts of the build, as the step's brief asked. Rule change is covered as a
+    practice question and in drill 2.
   - The status statement is now in three of the four files criterion 23 names: `README.md`, the cheat sheet and
     `rules/eu261-2004/PACK.md`. The fourth, the what-if pack's `PACK.md`, was cut at G2.
   - The JUnit count is quoted in the cheat sheet with its command. It is not in the README (plan rule 20).
@@ -1866,7 +1866,7 @@ last. Written by the AI agent that ran the step.
   (Official Journal text, Sturgeon, Nelson) from `C:\scratch\eu261-case-author\sources` into the second-opinion
   folder, which is why `sha256sum` matched, and started a fresh agent at 10:09. That agent's instructions: follow
   `BRIEF.md`; use only the saved pages; no web access; do not open, list or search any other folder (no repo, not
-  the case author's folder, nothing under the user folder, no notes vault); work out distances with a script in its
+  the case author's folder, nothing under the user folder, no private notes); work out distances with a script in its
   own `work` folder; record every open-point reading in `ANSWER_NOTES.md`. `BRIEF.md` says it is not shown the
   other answers and must not look for them. It had not read the build spec.
 - Result, run again for this entry with a script outside the repo over `cases/cases.csv` and its `answers.csv`: 70
@@ -1939,3 +1939,25 @@ last. Written by the AI agent that ran the step.
   keeps its copy outside it. Criterion 19, that the cheat sheet exists, is met outside the repo only.
 - The `@Disabled` text that named the cheat sheet is PUB4. The other mentions of "the cheat sheet" in this file
   name no path: they record who was to write it, when it was written and what it says.
+
+### PUB3. Wording that pointed at the private notes (2026-11-26)
+
+- The publish wording check (the patterns typed on the command line only, never written into the repo) was run
+  over every tracked file. Apart from the build plan (PUB1), the cheat sheet (PUB2) and the drill message (PUB4),
+  it found three places, each changed here:
+  1. R17 ended on a line for a private report to Alex and a note on two other projects of the same run. It now
+     says the author field is left for Alex to decide before any push, and that a later build can set a
+     repo-local agent identity before its first commit.
+  2. DOC1 said a rule change is covered in the cheat sheet as a question of a kind the notes prepare for. It now
+     says "a practice question".
+  3. SO1 listed the folders the second agent was told not to open, and named the private notes store by its kind.
+     It now says "no private notes". What the agent was told is otherwise as recorded.
+- Every other match is an ordinary word and is left as it is. "applied" and "apply" mean a cut order or a test put
+  into effect ("the cut order applied", "the give-back list of G3 was applied"), or the regulation applying to a
+  flight; "application date" is the date from which Regulation (EU) 2026/2202 applies. "plan" is the build plan
+  or the run plan, kept outside this repo (see the top of this section).
+- A company-name check over every tracked file found no airline, claims company or other company name. The names
+  that are the subject of the work stay: EUR-Lex, the Official Journal, the Sturgeon and Nelson rulings, and the
+  OurAirports data file.
+- Kept, with Alex to decide: the README role line and the lead-in above it that marks it a draft, and the "What
+  this shows" list on the first screen.

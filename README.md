@@ -39,9 +39,8 @@ Worked cases, as the `sample` command prints them. The engine decides every cell
 
 ## Role
 
-Draft, for Alex to confirm before any push:
-
-> Commissioned and directed by Alex. Designed, written and tested by AI coding agents to his brief. Verified by the tests and the scoreboard in this repo.
+Commissioned by Alex. Researched, chosen, designed, written and tested by AI agents. Verified by the tests and
+the scoreboard in this repo.
 
 The scoreboard is the `scoreboard` command. Its first round is recorded in `evidence/round1.txt`.
 

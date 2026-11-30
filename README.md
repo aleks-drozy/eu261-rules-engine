@@ -230,7 +230,7 @@ Next step: a second rule pack for Regulation (EU) 2026/2202, so the two can be c
 ## CI
 
 `.github/workflows/ci.yml` runs `./mvnw -B verify` and `./demo.sh` on Ubuntu and Windows with Temurin 25.
-Workflow file included, not yet run.
+Workflow file included; its first run on GitHub Actions, on 2026-11-30, passed on Ubuntu and Windows.
 
 A local rehearsal built a fresh clone on Windows, in PowerShell and in Git Bash, on JDK 26.0.1
 (`evidence/timings.txt`). It does not cover the Ubuntu leg or Temurin 25.

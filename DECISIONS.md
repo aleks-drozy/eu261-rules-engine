@@ -2051,3 +2051,11 @@ last. Written by the AI agent that ran the step.
     (`cmp`).
 - After the runs the tree was clean, `git remote -v` printed nothing, and the four local tags point where they did
   before the pass.
+
+### Published (2026-11-30)
+
+- Alex decided on 2026-11-30 to publish the repo now and to learn it later. The README role line is confirmed as
+  written and its draft lead-in is removed. History, tags, branches and the author email are left as they are;
+  only `main` is pushed, to github.com/aleks-drozy, as a private copy first.
+- The workflow's first run on GitHub Actions passed on both legs, Ubuntu and Windows, and the repo was then made
+  public. The README line that said the workflow had not run now says so.
